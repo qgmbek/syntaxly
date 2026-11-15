@@ -244,7 +244,7 @@ export default function Hero() {
           >
             Get Started
             <span className={styles.buttonArrow} aria-hidden="true">
-              ↗
+              <i className="ri-arrow-right-up-line" />
             </span>
           </Link>
 

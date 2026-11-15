@@ -71,7 +71,7 @@ export default function Us() {
             </span>
 
             <span className={styles.go} aria-hidden="true">
-              ↗
+              <i className="ri-arrow-right-up-line" />
             </span>
           </a>
         ))}

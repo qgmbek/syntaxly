@@ -3,8 +3,6 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import Link from "next/link";
 
-import { ArrowUpRight, ArrowDown } from "@phosphor-icons/react";
-
 import styles from "./Resources.module.css";
 
 type Res = {
@@ -307,7 +305,7 @@ export default function Resources() {
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Browse
-                <ArrowDown size={18} weight="bold" />
+                <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               </a>
             </div>
           </div>
@@ -344,9 +342,9 @@ export default function Resources() {
 
                     <span className={styles.host}>{r.host ?? "syntaxly"}</span>
 
-                    <ArrowUpRight
-                      size={22}
-                      weight="bold"
+                    <i
+                      className="ri-arrow-right-up-line"
+                      style={{ fontSize: 22, fontWeight: "bold" }}
                       className={styles.arrow}
                       aria-hidden="true"
                     />
@@ -370,9 +368,9 @@ export default function Resources() {
 
                     <span className={styles.host}>{r.host ?? "syntaxly"}</span>
 
-                    <ArrowUpRight
-                      size={22}
-                      weight="bold"
+                    <i
+                      className="ri-arrow-right-up-line"
+                      style={{ fontSize: 22, fontWeight: "bold" }}
                       className={styles.arrow}
                       aria-hidden="true"
                     />
@@ -408,7 +406,7 @@ export default function Resources() {
             style={at(0.4)}
           >
             Tell us
-            <ArrowUpRight size={18} weight="bold" />
+            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </Link>
 
           <Link

@@ -4,6 +4,7 @@ import { Space_Grotesk, Oxanium, Genos, Sansation } from "next/font/google";
 import CookieConsent from "./components/Cookieconsent'/page";
 import ThemeScript from "./components/ThemeScript";
 import "./globals.css";
+import "remixicon/fonts/remixicon.css";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],

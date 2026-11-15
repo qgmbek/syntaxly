@@ -9,20 +9,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import {
-  MagnifyingGlass,
-  Keyboard,
-  DiamondsFour,
-  Columns,
-  Palette,
-  TextAa,
-  Copy,
-  Check,
-  Plus,
-  Minus,
-  ArrowDown,
-  ArrowUpRight,
-} from "@phosphor-icons/react";
 
 import { Semicolon, Sparkle, Donut } from "../../ui/HandDrawn";
 import styles from "./Features.module.css";
@@ -263,7 +249,7 @@ function SearchDemo() {
   return (
     <div className={styles.search}>
       <div className={styles.sRow}>
-        <MagnifyingGlass size={18} />
+        <i className="ri-search-line" style={{ fontSize: 18 }} />
 
         <input
           className={styles.sInput}
@@ -389,7 +375,7 @@ function UniqueDemo() {
         onClick={() => setOn((v) => !v)}
         aria-pressed={on}
       >
-        <DiamondsFour size={18} weight={on ? "fill" : "light"} />
+        <i className={on ? "ri-layout-grid-fill" : "ri-layout-grid-line"} style={{ fontSize: 18, fontWeight: on ? "normal" : 300 }} />
 
         {on ? "Unique only" : "Show unique only"}
 
@@ -434,7 +420,7 @@ function OverviewDemo() {
         onClick={() => setCompact((v) => !v)}
         aria-pressed={compact}
       >
-        <Columns size={18} weight={compact ? "fill" : "light"} />
+        <i className={compact ? "ri-layout-column-fill" : "ri-layout-column-line"} style={{ fontSize: 18, fontWeight: compact ? "normal" : 300 }} />
 
         {compact ? "Expand columns" : "Overview"}
       </button>
@@ -532,7 +518,7 @@ function YoursDemo() {
         onClick={() => setFocus((v) => !v)}
         aria-pressed={focus}
       >
-        <TextAa size={18} weight={focus ? "fill" : "light"} />
+        <i className={focus ? "ri-text-fill" : "ri-text"} style={{ fontSize: 18, fontWeight: focus ? "normal" : 300 }} />
         Focus mode
         <kbd>Ctrl</kbd>
         <kbd>Shift</kbd>
@@ -549,7 +535,7 @@ function YoursDemo() {
             onClick={() => setSize((s) => Math.min(s + 1, 22))}
             aria-label="Increase font size"
           >
-            <Plus size={12} weight="bold" />
+            <i className="ri-add-line" style={{ fontSize: 12, fontWeight: "bold" }} />
           </button>
 
           <span>{size}</span>
@@ -558,7 +544,7 @@ function YoursDemo() {
             onClick={() => setSize((s) => Math.max(s - 1, 11))}
             aria-label="Decrease font size"
           >
-            <Minus size={12} weight="bold" />
+            <i className="ri-subtract-line" style={{ fontSize: 12, fontWeight: "bold" }} />
           </button>
         </div>
 
@@ -575,9 +561,9 @@ function YoursDemo() {
                 aria-label="Copy snippet"
               >
                 {copied ? (
-                  <Check size={18} weight="bold" />
+                  <i className="ri-check-line" style={{ fontSize: 18, fontWeight: "bold" }} />
                 ) : (
-                  <Copy size={18} />
+                  <i className="ri-file-copy-2-line" style={{ fontSize: 18 }} />
                 )}
               </button>
 
@@ -692,7 +678,7 @@ export default function Features() {
                 href="#big"
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
-                Try them <ArrowDown size={18} weight="bold" />
+                Try them <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               </a>
             </div>
           </div>
@@ -705,7 +691,7 @@ export default function Features() {
         <div className={styles.bento}>
           <Card
             span={styles.s4}
-            icon={<MagnifyingGlass size={30} weight="regular" />}
+            icon={<i className="ri-search-line" style={{ fontSize: 30 }} />}
             title="Search every block"
             text="One shortcut opens a scanner across all columns. It matches titles and code, and highlights what it found."
             type="slide"
@@ -717,7 +703,7 @@ export default function Features() {
 
           <Card
             span={styles.s2}
-            icon={<Keyboard size={30} weight="regular" />}
+            icon={<i className="ri-keyboard-line" style={{ fontSize: 30 }} />}
             title="Keyboard first"
             text="Arrow through blocks and columns without touching the mouse."
             type="slide"
@@ -729,7 +715,7 @@ export default function Features() {
 
           <Card
             span={styles.s2}
-            icon={<DiamondsFour size={30} weight="regular" />}
+            icon={<i className="ri-layout-grid-line" style={{ fontSize: 30 }} />}
             title="Unique filter"
             text="Hide the common stuff and keep only syntax unique to the language."
             type="wipe"
@@ -741,7 +727,7 @@ export default function Features() {
 
           <Card
             span={styles.s4}
-            icon={<Columns size={30} weight="regular" />}
+            icon={<i className="ri-layout-column-line" style={{ fontSize: 30 }} />}
             title="Overview mode"
             text="Collapse every column into a narrow strip to see the whole language at once, then expand the one you need."
             type="wipe"
@@ -753,7 +739,7 @@ export default function Features() {
 
           <Card
             span={styles.s3}
-            icon={<Palette size={30} weight="regular" />}
+            icon={<i className="ri-palette-line" style={{ fontSize: 30 }} />}
             title="Three themes"
             text="Same layout, different mood. Everything follows the palette."
             type="fade"
@@ -766,7 +752,7 @@ export default function Features() {
 
           <Card
             span={styles.s3}
-            icon={<TextAa size={30} weight="regular" />}
+            icon={<i className="ri-text" style={{ fontSize: 30 }} />}
             title="Make it yours"
             text="Resize the code, copy a snippet in one click, or hide the chrome and read."
             type="fade"

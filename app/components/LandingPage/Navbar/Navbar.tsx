@@ -11,19 +11,6 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import {
-  CaretDown,
-  List,
-  X,
-  Lightning,
-  Stack,
-  BracketsCurly,
-  MagnifyingGlass,
-  DiamondsFour,
-  Columns,
-  Palette,
-} from "@phosphor-icons/react";
-
 import styles from "./Navbar.module.css";
 import { Bolt, Pointer } from "../../../../app/ui/HandDrawn";
 
@@ -41,19 +28,19 @@ const MENUS: Record<MenuKey, { label: string; items: MenuItem[] }> = {
     label: "Features",
     items: [
       {
-        icon: <Lightning size={26} weight="regular" />,
+        icon: <i className="ri-flashlight-line" style={{ fontSize: 26 }} />,
         title: "Instant recall",
         text: "The boilerplate you forgot, in two seconds instead of a documentation detour.",
         href: "/syntax",
       },
       {
-        icon: <Stack size={26} weight="regular" />,
+        icon: <i className="ri-stack-line" style={{ fontSize: 26 }} />,
         title: "One canvas",
         text: "Every topic sits in a column on a single page. Scan a whole language at a glance.",
         href: "/syntax",
       },
       {
-        icon: <BracketsCurly size={26} weight="regular" />,
+        icon: <i className="ri-code-s-slash-line" style={{ fontSize: 26 }} />,
         title: "Live breakdown",
         text: "Click any block for what it is, how it's used, an example, and a tip.",
         href: "/syntax",
@@ -64,25 +51,25 @@ const MENUS: Record<MenuKey, { label: string; items: MenuItem[] }> = {
     label: "Tools",
     items: [
       {
-        icon: <MagnifyingGlass size={26} weight="regular" />,
+        icon: <i className="ri-search-line" style={{ fontSize: 26 }} />,
         title: "Quick search",
         text: "Jump to any block from anywhere with Ctrl K.",
         href: "/syntax",
       },
       {
-        icon: <DiamondsFour size={26} weight="regular" />,
+        icon: <i className="ri-layout-grid-line" style={{ fontSize: 26 }} />,
         title: "Unique filter",
         text: "Show only the syntax that is unique to the language. Ctrl U.",
         href: "/syntax",
       },
       {
-        icon: <Columns size={26} weight="regular" />,
+        icon: <i className="ri-layout-column-line" style={{ fontSize: 26 }} />,
         title: "Focus mode",
         text: "Hide the chrome and keep only the columns. Ctrl Shift F.",
         href: "/syntax",
       },
       {
-        icon: <Palette size={26} weight="regular" />,
+        icon: <i className="ri-palette-line" style={{ fontSize: 26 }} />,
         title: "Themes",
         text: "Three palettes, one click, same layout.",
         href: "/syntax",
@@ -288,7 +275,7 @@ export default function Navbar() {
                   }`}
                   aria-hidden="true"
                 >
-                  <CaretDown size={13} weight="bold" />
+                  <i className="ri-arrow-down-s-line" style={{ fontSize: 13, fontWeight: "bold" }} />
                 </span>
               </button>
             </div>
@@ -324,7 +311,7 @@ export default function Navbar() {
           >
             Get started
             <span className={styles.ctaArrow} aria-hidden="true">
-              ↗
+              <i className="ri-arrow-right-up-line" />
             </span>
           </Link>
 
@@ -339,7 +326,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="syntaxly-mobile-menu"
           >
-            {mobileOpen ? <X size={24} /> : <List size={24} />}
+            {mobileOpen ? <i className="ri-close-line" style={{ fontSize: 24 }} /> : <i className="ri-menu-line" style={{ fontSize: 24 }} />}
           </button>
         </div>
 
@@ -378,7 +365,7 @@ export default function Navbar() {
               </span>
 
               <span className={styles.itemArrow} aria-hidden="true">
-                ↗
+                <i className="ri-arrow-right-up-line" />
               </span>
             </Link>
           ))}
@@ -431,7 +418,7 @@ export default function Navbar() {
             className={styles.mobileCta}
             onClick={closeMenus}
           >
-            Get started <span aria-hidden="true">↗</span>
+            Get started <span aria-hidden="true"><i className="ri-arrow-right-up-line" /></span>
           </Link>
         </div>
       </div>

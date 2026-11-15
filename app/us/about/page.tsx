@@ -8,14 +8,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Lightning,
-  Stack,
-  BracketsCurly,
-  Copy,
-  Check,
-} from "@phosphor-icons/react";
 
 import styles from "./About.module.css";
 import useReveal from "../../hooks/useReveal";
@@ -55,17 +47,17 @@ const TITLE_TONES = [
 
 const PRINCIPLES = [
   {
-    icon: <Lightning size={26} weight="regular" />,
+    icon: <i className="ri-flashlight-line" style={{ fontSize: 26 }} />,
     title: "Recall, not tutorials",
     text: "You already learned it. Syntaxly gives back the shape of it, fast enough that you never leave your editor's rhythm.",
   },
   {
-    icon: <Stack size={26} weight="regular" />,
+    icon: <i className="ri-stack-line" style={{ fontSize: 26 }} />,
     title: "One canvas per language",
     text: "Every topic sits in a block on a single page. Scan the whole language at a glance, then open only what you need.",
   },
   {
-    icon: <BracketsCurly size={26} weight="regular" />,
+    icon: <i className="ri-code-s-slash-line" style={{ fontSize: 26 }} />,
     title: "Short on purpose",
     text: "If an entry needs scrolling, it is documentation. Each one stays small enough to read in two seconds.",
   },
@@ -266,7 +258,7 @@ export default function About() {
                 className={`${styles.button} ${styles.primaryButton} ${styles.heroBtn}`}
               >
                 Get Started
-                <ArrowUpRight size={18} weight="bold" />
+                <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               </Link>
             </div>
           </div>
@@ -375,9 +367,9 @@ export default function About() {
                 aria-label="Copy code"
               >
                 {blockCopied ? (
-                  <Check size={20} weight="bold" />
+                  <i className="ri-check-line" style={{ fontSize: 20, fontWeight: "bold" }} />
                 ) : (
-                  <Copy size={20} />
+                  <i className="ri-file-copy-2-line" style={{ fontSize: 20 }} />
                 )}
               </button>
 
@@ -526,7 +518,7 @@ export default function About() {
             style={at(0.4)}
           >
             Get Started
-            <ArrowUpRight size={18} weight="bold" />
+            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </Link>
 
           <Link

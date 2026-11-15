@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { Copy, Check } from "@phosphor-icons/react";
 import styles from "./CopyButton.module.css";
 
 interface CopyButtonProps {
@@ -33,13 +32,12 @@ export default function CopyButton({ text }: CopyButtonProps) {
       aria-label={copied ? "Copied" : "Copy code to clipboard"}
     >
       {copied ? (
-        <Check
-          size={18}
-          weight="regular"
-          className={`${styles.icon} ${styles.pop}`}
+        <i
+          className={`ri-check-line ${styles.icon} ${styles.pop}`}
+          style={{ fontSize: 18 }}
         />
       ) : (
-        <Copy size={18} weight="regular" className={styles.icon} />
+        <i className={`ri-file-copy-2-line ${styles.icon}`} style={{ fontSize: 18 }} />
       )}
     </button>
   );

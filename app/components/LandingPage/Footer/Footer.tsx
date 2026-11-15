@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, MouseEvent, CSSProperties } from "react";
 import Link from "next/link";
-import { Sun, CircleHalf, Sparkle } from "@phosphor-icons/react";
 import styles from "./Footer.module.css";
 import { Rocket, SleepyMoon } from "../../../../app/ui/HandDrawn";
 import HandwrittenText, { HandwrittenArrow } from "../../../ui/HandwrittenText";
@@ -81,25 +80,25 @@ const themes: {
   key: Theme;
   label: string;
   colors: string[];
-  Icon: typeof Sun;
+  iconClass: string;
 }[] = [
   {
     key: "default",
     label: "Default theme",
     colors: ["#00ffd0", "#171717", "#eeeeee"],
-    Icon: Sun,
+    iconClass: "ri-sun-line",
   },
   {
     key: "monochrome",
     label: "Monochrome theme",
     colors: ["#171717", "#ffffff", "#a5a5a5"],
-    Icon: CircleHalf,
+    iconClass: "ri-contrast-line",
   },
   {
     key: "satisfying-fun",
     label: "Fun theme",
     colors: ["#ff3d81", "#ffd84d", "#8ab6ff"],
-    Icon: Sparkle,
+    iconClass: "ri-sparkling-line",
   },
 ];
 
@@ -190,7 +189,7 @@ export default function Footer() {
             role="group"
             aria-label="Choose theme"
           >
-            {themes.map(({ key, label, colors, Icon }) => (
+            {themes.map(({ key, label, colors, iconClass }) => (
               <button
                 key={key}
                 type="button"
@@ -202,7 +201,7 @@ export default function Footer() {
                 aria-pressed={activeTheme === key}
                 title={label}
               >
-                <Icon className={styles.themeIcon} weight="regular" />
+                <i className={`${iconClass} ${styles.themeIcon}`} style={{ fontWeight: "normal" }} />
 
                 <span className={styles.themePalette} aria-hidden="true">
                   {colors.map((color) => (
@@ -248,7 +247,7 @@ export default function Footer() {
                     {link.label}
                     {link.external && (
                       <span className={styles.ext} aria-hidden="true">
-                        ↗
+                        <i className="ri-arrow-right-up-line" />
                       </span>
                     )}
                   </a>

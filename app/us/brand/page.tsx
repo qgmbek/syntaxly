@@ -8,12 +8,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import {
-  Copy,
-  Check,
-  ArrowUpRight,
-  ArrowCounterClockwise,
-} from "@phosphor-icons/react";
 import styles from "./Brand.module.css";
 import { Underline, Loop, Snail, Owl, Cactus, Frog } from "../../ui/HandDrawn";
 
@@ -434,9 +428,9 @@ export default function Brand() {
                 <span className={styles.swTop}>
                   <span className={styles.swName}>{s.name}</span>
                   {copied === i ? (
-                    <Check size={18} weight="bold" />
+                    <i className="ri-check-line" style={{ fontSize: 18, fontWeight: "bold" }} />
                   ) : (
-                    <Copy size={18} />
+                    <i className="ri-file-copy-2-line" style={{ fontSize: 18 }} />
                   )}
                 </span>
 
@@ -606,7 +600,7 @@ export default function Brand() {
           >
             <div className={styles.block}>
               <div className={styles.blockTitle}>useState</div>
-              <Copy size={20} className={styles.blockCopy} />
+              <i className="ri-file-copy-2-line" style={{ fontSize: 20 }} className={styles.blockCopy} />
               <pre className={styles.blockCode}>
                 {"const [num, setNum] = useState(0);"}
               </pre>

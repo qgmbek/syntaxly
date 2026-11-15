@@ -9,7 +9,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react";
 import styles from "./Privacy.module.css";
 import { Ghost, Cactus, Cloudy } from "../../ui/HandDrawn";
 
@@ -512,7 +511,7 @@ export default function Privacy() {
               data-reveal
               style={at(0)}
             >
-              Contact <ArrowUpRight size={18} weight="bold" />
+              Contact <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
             </Link>
 
             <Link

@@ -8,19 +8,6 @@ import {
   MouseEvent,
   CSSProperties,
 } from "react";
-import {
-  ClockCounterClockwise,
-  SquaresFour,
-  Lightning,
-  BracketsCurly,
-  Terminal,
-  Database,
-  Pulse,
-  GitBranch,
-  Stack,
-  Cpu,
-  CubeTransparentIcon,
-} from "@phosphor-icons/react";
 
 import styles from "./BentoCards.module.css";
 import useReveal from "../../../hooks/useReveal";
@@ -132,7 +119,7 @@ export default function BentoCards() {
       how: "Call at the top level of your component to declare reactive state variables.",
       example: "const increment = () => setNum(prev => prev + 1);",
       tips: "State updates are asynchronous. Use functional updates if relying on previous state values.",
-      icon: <Lightning size={18} weight="regular" />,
+      icon: <i className="ri-flashlight-line" style={{ fontSize: 18 }} />,
     },
 
     useRef: {
@@ -143,7 +130,7 @@ export default function BentoCards() {
       how: "Pass to an element's ref attribute or use to store mutable instance variables.",
       example: "inputRef.current?.focus();",
       tips: "Never read or write .current directly during your component's rendering cycle.",
-      icon: <Pulse size={18} weight="regular" />,
+      icon: <i className="ri-pulse-line" style={{ fontSize: 18 }} />,
     },
 
     useEffect: {
@@ -155,7 +142,7 @@ export default function BentoCards() {
       example:
         "const id = setInterval(tick, 1000); return () => clearInterval(id);",
       tips: "Omit dependencies to run every render. Empty array runs exactly once on mount.",
-      icon: <GitBranch size={18} weight="regular" />,
+      icon: <i className="ri-git-branch-line" style={{ fontSize: 18 }} />,
     },
   };
 
@@ -183,7 +170,7 @@ export default function BentoCards() {
           style={at(0)}
           data-reveal
         >
-          <CubeTransparentIcon size={32} />
+          <i className="ri-box-3-line" style={{ fontSize: 32 }} />
           WHAT IS IN SYNTAXLY?
         </span>
 
@@ -234,9 +221,9 @@ export default function BentoCards() {
           <div className={styles.cardContent}>
             <h3 className={styles.cardTitle}>
               <div className={styles.iconContainer}>
-                <ClockCounterClockwise
-                  size={30}
-                  weight="regular"
+                <i
+                  className="ri-time-line"
+                  style={{ fontSize: 30, fontWeight: "normal" }}
                   className={styles.icon}
                 />
               </div>
@@ -282,7 +269,7 @@ export default function BentoCards() {
                   style={at(1)}
                   data-reveal
                 >
-                  <BracketsCurly size={18} weight="regular" />
+                  <i className="ri-code-s-slash-line" style={{ fontSize: 18 }} />
 
                   <code className={styles.syntaxBlobCode}>
                     const [val, set] = useState(0);
@@ -323,9 +310,9 @@ export default function BentoCards() {
             <h3 className={styles.cardTitle}>
               Single Page Execution
               <div className={styles.iconContainer}>
-                <SquaresFour
-                  size={30}
-                  weight="regular"
+                <i
+                  className="ri-grid-line"
+                  style={{ fontSize: 30, fontWeight: "normal" }}
                   className={styles.icon}
                 />
               </div>
@@ -341,7 +328,7 @@ export default function BentoCards() {
                 className={styles.miniBlockItem}
                 style={{ "--i": 0 } as CSSProperties}
               >
-                <Database size={14} />
+                <i className="ri-database-2-line" style={{ fontSize: 14 }} />
                 Variables
               </div>
 
@@ -349,7 +336,7 @@ export default function BentoCards() {
                 className={styles.miniBlockItem}
                 style={{ "--i": 1 } as CSSProperties}
               >
-                <Stack size={14} />
+                <i className="ri-stack-line" style={{ fontSize: 14 }} />
                 Hooks
               </div>
 
@@ -357,7 +344,7 @@ export default function BentoCards() {
                 className={styles.miniBlockItem}
                 style={{ "--i": 2 } as CSSProperties}
               >
-                <Cpu size={14} />
+                <i className="ri-cpu-line" style={{ fontSize: 14 }} />
                 Async Architecture
               </div>
             </div>
@@ -440,11 +427,10 @@ export default function BentoCards() {
             >
               <div className={styles.panelBlockHeader}>
                 <span className={styles.breakdownLabel}>
-                  <Lightning
+                  <i
                     key={swapCount}
-                    size={12}
-                    weight="fill"
-                    className={swapCount > 0 ? styles.bolt : undefined}
+                    className={`ri-flashlight-fill ${swapCount > 0 ? styles.bolt : ""}`}
+                    style={{ fontSize: 12 }}
                   />
                   Real-time Breakdown
                 </span>
@@ -491,7 +477,7 @@ export default function BentoCards() {
                   <div className={styles.detailLabel}>CODE EXAMPLE</div>
 
                   <div className={styles.codeOutputContainer}>
-                    <Terminal size={14} weight="bold" />
+                    <i className="ri-terminal-box-line" style={{ fontSize: 14, fontWeight: "bold" }} />
 
                     <code className={styles.codeExample}>
                       {syntaxData[activeBlock].example}

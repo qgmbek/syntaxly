@@ -9,7 +9,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import { MagnifyingGlass, Plus, ArrowUpRight, X } from "@phosphor-icons/react";
 import styles from "./Faq.module.css";
 
 type Item = {
@@ -401,7 +400,7 @@ export default function Faq() {
 
       <div className={styles.searchBar}>
         <div className={styles.searchInner}>
-          <MagnifyingGlass size={22} />
+          <i className="ri-search-line" style={{ fontSize: 22 }} />
 
           <input
             ref={input}
@@ -425,7 +424,7 @@ export default function Faq() {
               onClick={() => setQuery("")}
               aria-label="Clear search"
             >
-              <X size={16} weight="bold" />
+              <i className="ri-close-line" style={{ fontSize: 16, fontWeight: "bold" }} />
             </button>
           ) : (
             <kbd className={styles.slash}>/</kbd>
@@ -467,7 +466,7 @@ export default function Faq() {
 
             <Link href="/contact" className={styles.emptyLink}>
               Ask it yourself
-              <ArrowUpRight size={16} weight="bold" />
+              <i className="ri-arrow-right-up-line" style={{ fontSize: 16, fontWeight: "bold" }} />
             </Link>
           </div>
         )}
@@ -508,7 +507,7 @@ export default function Faq() {
                   </span>
 
                   <span className={styles.plus}>
-                    <Plus size={22} weight="bold" />
+                    <i className="ri-add-line" style={{ fontSize: 22, fontWeight: "bold" }} />
                   </span>
                 </button>
               </h3>
@@ -548,7 +547,7 @@ export default function Faq() {
                     {it.link && (
                       <Link href={it.link[0]} className={styles.link}>
                         {it.link[1]}
-                        <ArrowUpRight size={16} weight="bold" />
+                        <i className="ri-arrow-right-up-line" style={{ fontSize: 16, fontWeight: "bold" }} />
                       </Link>
                     )}
                   </div>
@@ -589,7 +588,7 @@ export default function Faq() {
             style={at(0.4)}
           >
             Ask us
-            <ArrowUpRight size={18} weight="bold" />
+            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </Link>
 
           <Link

@@ -8,13 +8,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import {
-  ArrowDown,
-  ArrowCounterClockwise,
-  Copy,
-  Check,
-  MagnifyingGlass,
-} from "@phosphor-icons/react";
 
 import styles from "./HowItWorks.module.css";
 import useReveal from "../../hooks/useReveal";
@@ -444,7 +437,7 @@ export default function HowItWorks() {
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Watch it run
-                <ArrowDown size={18} weight="bold" />
+                <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               </a>
             </div>
           </div>
@@ -548,7 +541,7 @@ export default function HowItWorks() {
                   className={`${styles.searchRow} ${styles.stag} ${styles.sSlideDown}`}
                   style={{ "--i": 0 } as CSSProperties}
                 >
-                  <MagnifyingGlass size={20} />
+                  <i className="ri-search-line" style={{ fontSize: 20 }} />
 
                   <span className={styles.typed}>
                     {typed}
@@ -594,9 +587,9 @@ export default function HowItWorks() {
 
                   <span className={styles.copyIcon}>
                     {copied ? (
-                      <Check size={20} weight="bold" />
+                      <i className="ri-check-line" style={{ fontSize: 20, fontWeight: "bold" }} />
                     ) : (
-                      <Copy size={20} />
+                      <i className="ri-file-copy-2-line" style={{ fontSize: 20 }} />
                     )}
                   </span>
 
@@ -646,7 +639,7 @@ export default function HowItWorks() {
               className={styles.replay}
               onClick={() => setRun((r) => r + 1)}
             >
-              <ArrowCounterClockwise size={18} weight="bold" />
+              <i className="ri-arrow-go-back-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               Replay
             </button>
           </div>

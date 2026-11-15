@@ -9,16 +9,6 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  GithubLogo,
-  EnvelopeSimple,
-  DiscordLogo,
-  TiktokLogo,
-  ArrowUpRight,
-  Copy,
-  Check,
-} from "@phosphor-icons/react";
-
 import styles from "./Contact.module.css";
 import { Smiley, Octopus, Burst } from "../../ui/HandDrawn";
 
@@ -36,7 +26,7 @@ const ITEMS: Item[] = [
     id: "github",
     label: "GitHub",
     value: "github.com",
-    icon: <GithubLogo size={34} weight="regular" />,
+    icon: <i className="ri-github-line" style={{ fontSize: 34 }} />,
     tone: "var(--primary)",
     href: "https://github.com",
   },
@@ -44,21 +34,21 @@ const ITEMS: Item[] = [
     id: "email",
     label: "Email",
     value: "hogambek011@gmail.com",
-    icon: <EnvelopeSimple size={34} weight="regular" />,
+    icon: <i className="ri-mail-line" style={{ fontSize: 34 }} />,
     tone: "#ffd84d",
   },
   {
     id: "discord",
     label: "Discord",
     value: "@",
-    icon: <DiscordLogo size={34} weight="regular" />,
+    icon: <i className="ri-discord-line" style={{ fontSize: 34 }} />,
     tone: "#8ab6ff",
   },
   {
     id: "tiktok",
     label: "TikTok",
     value: "@",
-    icon: <TiktokLogo size={34} weight="regular" />,
+    icon: <i className="ri-tiktok-line" style={{ fontSize: 34 }} />,
     tone: "#ff7ab8",
     href: "https://www.tiktok.com",
   },
@@ -151,11 +141,11 @@ export default function Contact() {
 
           <span className={styles.action}>
             {item.href ? (
-              <ArrowUpRight size={22} weight="bold" />
+              <i className="ri-arrow-right-up-line" style={{ fontSize: 22, fontWeight: "bold" }} />
             ) : done ? (
-              <Check size={22} weight="bold" className={styles.checkPop} />
+              <i className="ri-check-line" style={{ fontSize: 22, fontWeight: "bold" }} className={styles.checkPop} />
             ) : (
-              <Copy size={22} weight="bold" />
+              <i className="ri-file-copy-2-line" style={{ fontSize: 22, fontWeight: "bold" }} />
             )}
           </span>
         </span>

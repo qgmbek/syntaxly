@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import { X } from "@phosphor-icons/react";
 
 import styles from "./KeyboardShortcutsModal.module.css";
 import { Bolt } from "../../ui/HandDrawn";
@@ -61,7 +60,7 @@ export default function KeyboardShortcutsModal({
             aria-label="Close shortcuts"
             title="Close (Esc)"
           >
-            <X size={18} weight="bold" />
+            <i className="ri-close-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </button>
 
           <span className={styles.count}>Shortcuts: {SHORTCUTS.length}</span>

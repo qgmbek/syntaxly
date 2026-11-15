@@ -1,7 +1,5 @@
 "use client";
 
-import { MagnifyingGlass, ArrowRight, X } from "@phosphor-icons/react";
-
 import styles from "./Searchoverlay.module.css";
 import {
   useCallback,
@@ -140,9 +138,9 @@ export default function SearchOverlay({
         aria-label="Search blocks"
       >
         <div className={styles.inputRow}>
-          <MagnifyingGlass
-            size={16}
-            weight="regular"
+          <i
+            className="ri-search-line"
+            style={{ fontSize: 16, fontWeight: "normal" }}
             className={styles.searchIcon}
             aria-hidden="true"
           />
@@ -164,7 +162,7 @@ export default function SearchOverlay({
               aria-label="Clear search"
               type="button"
             >
-              <X size={16} weight="bold" />
+              <i className="ri-close-line" style={{ fontSize: 16, fontWeight: "bold" }} />
             </button>
           )}
 
@@ -225,9 +223,9 @@ export default function SearchOverlay({
                 />
               </div>
 
-              <ArrowRight
-                size={13}
-                weight="bold"
+              <i
+                className="ri-arrow-right-line"
+                style={{ fontSize: 13, fontWeight: "bold" }}
                 className={styles.arrow}
                 aria-hidden="true"
               />

@@ -9,7 +9,6 @@ import {
   type PointerEvent,
 } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ArrowDown } from "@phosphor-icons/react";
 import styles from "./Download.module.css";
 
 type Kind = "win" | "ios" | "android" | "web";
@@ -294,12 +293,12 @@ export default function Download() {
               <div className={styles.heroBtns}>
                 <Link href="/syntax" className={styles.btn}>
                   Open Syntaxly
-                  <ArrowUpRight size={18} weight="bold" />
+                  <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
                 </Link>
 
                 <a href="#bench" className={styles.jump}>
                   see the bench
-                  <ArrowDown size={20} weight="bold" />
+                  <i className="ri-arrow-down-line" style={{ fontSize: 20, fontWeight: "bold" }} />
                 </a>
               </div>
             </div>
@@ -475,7 +474,7 @@ export default function Download() {
             style={at(0.4)}
           >
             Tell us
-            <ArrowUpRight size={18} weight="bold" />
+            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </Link>
 
           <Link

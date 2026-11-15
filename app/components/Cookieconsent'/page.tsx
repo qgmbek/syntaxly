@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Cookie, CaretDown } from "@phosphor-icons/react";
 import styles from "./Cookieconsent.module.css";
 
 const KEY = "syntaxly-consent";
@@ -134,7 +133,7 @@ export default function CookieConsent() {
         <div className={styles.row}>
           <div className={styles.lead}>
             <span className={styles.icon}>
-              <Cookie size={26} weight="duotone" aria-hidden="true" />
+              <i className="ri-cookie-line" style={{ fontSize: 26 }} aria-hidden="true" />
             </span>
 
             <div className={styles.copy}>
@@ -153,12 +152,11 @@ export default function CookieConsent() {
                   aria-controls="cookie-details"
                 >
                   What&apos;s stored
-                  <CaretDown
-                    size={12}
-                    weight="bold"
-                    className={`${styles.caret} ${
+                  <i
+                    className={`ri-arrow-down-s-line ${styles.caret} ${
                       details ? styles.caretOpen : ""
                     }`}
+                    style={{ fontSize: 12, fontWeight: "bold" }}
                   />
                 </button>{" "}
                 <Link href="/us/privacy" className={styles.link}>

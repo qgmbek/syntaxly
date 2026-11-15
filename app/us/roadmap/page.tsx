@@ -10,8 +10,6 @@ import {
 } from "react";
 import Link from "next/link";
 
-import { ArrowUpRight, ArrowDown } from "@phosphor-icons/react";
-
 import styles from "./Roadmap.module.css";
 import {
   Arrow,
@@ -490,7 +488,7 @@ export default function Roadmap() {
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Follow the trail
-                <ArrowDown size={18} weight="bold" />
+                <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               </a>
             </div>
           </div>
@@ -697,7 +695,7 @@ export default function Roadmap() {
                                 tabIndex={isOpen ? 0 : -1}
                               >
                                 {it.link[1]}
-                                <ArrowUpRight size={15} weight="bold" />
+                                <i className="ri-arrow-right-up-line" style={{ fontSize: 15, fontWeight: "bold" }} />
                               </Link>
                             )}
                           </div>

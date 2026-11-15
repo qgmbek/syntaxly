@@ -9,7 +9,6 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react";
 import styles from "./Terms.module.css";
 import { Mushroom, Bee, Crab } from "../../ui/HandDrawn";
 
@@ -457,7 +456,7 @@ export default function Terms() {
               data-reveal
               style={at(0)}
             >
-              Contact <ArrowUpRight size={18} weight="bold" />
+              Contact <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
             </Link>
 
             <Link

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import styles from "./not-found.module.css";
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { Ghost } from "./ui/HandDrawn";
 
 export default function NotFound() {
@@ -29,7 +28,7 @@ export default function NotFound() {
 
         <div className={styles.actions}>
           <Link href="/" className={styles.button}>
-            <ArrowLeftIcon size={18} weight="bold" /> Return home
+            <i className="ri-arrow-left-line" style={{ fontSize: 18, fontWeight: "bold" }} /> Return home
           </Link>
 
           <Link href="/us" className={styles.link}>

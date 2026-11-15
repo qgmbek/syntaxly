@@ -395,11 +395,7 @@ function UniqueDemo() {
                 <span>{b.t}</span>
 
                 {b.u && (
-                  <DiamondsFour
-                    size={14}
-                    weight="fill"
-                    className={styles.gem}
-                  />
+                  <i className={`ri-diamond-fill ${styles.gem}`} style={{ fontSize: 14 }} />
                 )}
               </div>
             </div>
@@ -823,7 +819,7 @@ export default function Features() {
           data-reveal
           style={at(0.4)}
         >
-          Get Started <ArrowUpRight size={18} weight="bold" />
+          Get Started <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
         </Link>
       </section>
     </main>

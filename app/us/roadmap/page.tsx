@@ -729,7 +729,7 @@ export default function Roadmap() {
             style={at(0.4)}
           >
             Tell us
-            <ArrowUpRight size={18} weight="bold" />
+            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
           </Link>
 
           <Link

@@ -649,7 +649,7 @@ export default function Syntax() {
 
         {uniqueOnly && COLUMNS.length === 0 && (
           <div className={styles.emptyFilter}>
-            <DiamondsFour size={32} weight="thin" />
+            <i className="ri-diamond-line" style={{ fontSize: 32 }} />
             <p>No unique blocks found.</p>
           </div>
         )}

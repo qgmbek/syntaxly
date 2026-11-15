@@ -600,7 +600,7 @@ export default function Brand() {
           >
             <div className={styles.block}>
               <div className={styles.blockTitle}>useState</div>
-              <i className="ri-file-copy-2-line" style={{ fontSize: 20 }} className={styles.blockCopy} />
+              <i className={`ri-file-copy-2-line ${styles.blockCopy}`} style={{ fontSize: 20 }} />
               <pre className={styles.blockCode}>
                 {"const [num, setNum] = useState(0);"}
               </pre>
@@ -685,7 +685,7 @@ export default function Brand() {
             style={at(0.3)}
             onClick={() => setRun((r) => r + 1)}
           >
-            <ArrowCounterClockwise size={18} weight="bold" />
+            <i className="ri-refresh-line" style={{ fontSize: 18, fontWeight: "bold" }} />
             Replay
           </button>
         </div>
@@ -805,7 +805,7 @@ export default function Brand() {
           style={at(0.4)}
         >
           Get Started
-          <ArrowUpRight size={18} weight="bold" />
+          <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
         </Link>
       </section>
     </main>

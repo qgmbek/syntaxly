@@ -343,9 +343,8 @@ export default function Resources() {
                     <span className={styles.host}>{r.host ?? "syntaxly"}</span>
 
                     <i
-                      className="ri-arrow-right-up-line"
+                      className={`ri-arrow-right-up-line ${styles.arrow}`}
                       style={{ fontSize: 22, fontWeight: "bold" }}
-                      className={styles.arrow}
                       aria-hidden="true"
                     />
                   </a>
@@ -369,9 +368,8 @@ export default function Resources() {
                     <span className={styles.host}>{r.host ?? "syntaxly"}</span>
 
                     <i
-                      className="ri-arrow-right-up-line"
+                      className={`ri-arrow-right-up-line ${styles.arrow}`}
                       style={{ fontSize: 22, fontWeight: "bold" }}
-                      className={styles.arrow}
                       aria-hidden="true"
                     />
                   </Link>

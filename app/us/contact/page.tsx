@@ -143,7 +143,7 @@ export default function Contact() {
             {item.href ? (
               <i className="ri-arrow-right-up-line" style={{ fontSize: 22, fontWeight: "bold" }} />
             ) : done ? (
-              <i className="ri-check-line" style={{ fontSize: 22, fontWeight: "bold" }} className={styles.checkPop} />
+              <i className={`ri-check-line ${styles.checkPop}`} style={{ fontSize: 22, fontWeight: "bold" }} />
             ) : (
               <i className="ri-file-copy-2-line" style={{ fontSize: 22, fontWeight: "bold" }} />
             )}

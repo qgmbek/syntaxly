@@ -139,9 +139,8 @@ export default function SearchOverlay({
       >
         <div className={styles.inputRow}>
           <i
-            className="ri-search-line"
+            className={`ri-search-line ${styles.searchIcon}`}
             style={{ fontSize: 16, fontWeight: "normal" }}
-            className={styles.searchIcon}
             aria-hidden="true"
           />
 
@@ -224,9 +223,8 @@ export default function SearchOverlay({
               </div>
 
               <i
-                className="ri-arrow-right-line"
+                className={`ri-arrow-right-line ${styles.arrow}`}
                 style={{ fontSize: 13, fontWeight: "bold" }}
-                className={styles.arrow}
                 aria-hidden="true"
               />
             </div>

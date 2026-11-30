@@ -10,8 +10,9 @@ import {
   type RefObject,
 } from "react";
 
-import styles from "./HeroBackground.module.css";
 import { Eye, MeltingClock } from "@/app/ui/HandDrawn";
+
+import styles from "./HeroBackground.module.css";
 
 const CELL_SIZE = 80;
 const MAGNET_REACH = 90;
@@ -254,9 +255,7 @@ export default function HeroBackground({
       aria-hidden="true"
     >
       <div className={styles.grid} />
-
       <div className={styles.bgOrb} />
-
       <Eye className={`${styles.decor} ${styles.decorEye}`} />
       <MeltingClock className={`${styles.decor} ${styles.decorClock}`} />
 

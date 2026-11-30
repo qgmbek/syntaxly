@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import styles from "./Hero.module.css";
+
 import SyntaxCard from "./SyntaxCard/SyntaxCard";
 import HeroBackground from "./HeroBackground/HeroBackground";
-import { Arrow, Eye, MeltingClock } from "../../../../app/ui/HandDrawn";
+import { Arrow, Eye, MeltingClock } from "@/app/ui/HandDrawn";
 import PerLetterBlur from "@/app/animations/PerLetterBlur";
+import { TONES } from "@/app/utils/contants";
+
+import styles from "./Hero.module.css";
 
 const MAGNET_REACH = 90;
 
@@ -23,18 +26,6 @@ const NOTE_STROKES = [
 ];
 
 const WORDS = ["programming.", "JavaScript.", "TypeScript.", "React."];
-
-const TONES = [
-  "#ffd84d",
-  "#ff7ab8",
-  "#8ab6ff",
-  "#ff9a5c",
-  "#b5f23d",
-  "#ffffff",
-  "#ffd84d",
-  "#ff7ab8",
-  "#8ab6ff",
-];
 
 const letters = (text: string) =>
   text.split("").map((letter, i) => (

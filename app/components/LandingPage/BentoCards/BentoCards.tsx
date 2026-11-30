@@ -10,15 +10,15 @@ import {
 } from "react";
 
 import styles from "./BentoCards.module.css";
-import useReveal from "../../../hooks/useReveal";
-import HandwrittenText, { HandwrittenArrow } from "../../../ui/HandwrittenText";
+import useReveal from "@/app/hooks/useReveal";
+import HandwrittenText, { HandwrittenArrow } from "@/app/ui/HandwrittenText";
 import {
   Underline,
   Loop,
   Goldfish,
   HandString,
   Coffee,
-} from "../../../../app/ui/HandDrawn";
+} from "@/app/ui/HandDrawn";
 
 type SyntaxKey = "useState" | "useRef" | "useEffect";
 
@@ -268,7 +268,10 @@ export default function BentoCards() {
                   style={at(1)}
                   data-reveal
                 >
-                  <i className="ri-code-s-slash-line" style={{ fontSize: 18 }} />
+                  <i
+                    className="ri-code-s-slash-line"
+                    style={{ fontSize: 18 }}
+                  />
 
                   <code className={styles.syntaxBlobCode}>
                     const [val, set] = useState(0);
@@ -288,7 +291,10 @@ export default function BentoCards() {
                   </span>
 
                   <span className={styles.note} aria-hidden="true">
-                    <HandwrittenArrow className={styles.noteArrow} delay={4300} />
+                    <HandwrittenArrow
+                      className={styles.noteArrow}
+                      delay={4300}
+                    />
                     <HandwrittenText text="yes, really" delay={3100} />
                   </span>
                 </div>
@@ -475,7 +481,10 @@ export default function BentoCards() {
                   <div className={styles.detailLabel}>CODE EXAMPLE</div>
 
                   <div className={styles.codeOutputContainer}>
-                    <i className="ri-terminal-box-line" style={{ fontSize: 14, fontWeight: "bold" }} />
+                    <i
+                      className="ri-terminal-box-line"
+                      style={{ fontSize: 14, fontWeight: "bold" }}
+                    />
 
                     <code className={styles.codeExample}>
                       {syntaxData[activeBlock].example}

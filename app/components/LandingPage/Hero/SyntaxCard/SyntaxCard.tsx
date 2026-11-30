@@ -180,9 +180,7 @@ export default function SyntaxCard({ mounted = true }: SyntaxCardProps) {
     >
       <div className={styles.cardMeta}>
         <div className={styles.cardNumber}>{snippet.column.n}</div>
-
         <div className={styles.cardTitle}>{snippet.column.title}</div>
-
         <div className={styles.cardCount}>Blocks: {snippet.column.blocks}</div>
       </div>
 
@@ -193,7 +191,6 @@ export default function SyntaxCard({ mounted = true }: SyntaxCardProps) {
           }`}
         >
           <div className={styles.cardBlockTitle}>{snippet.name}</div>
-
           <pre className={styles.code}>
             <code>{parts}</code>
             <span className={styles.caret} />

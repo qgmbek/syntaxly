@@ -2,9 +2,12 @@
 
 import { useState, useRef, useEffect, MouseEvent, CSSProperties } from "react";
 import Link from "next/link";
+
+import { Rocket, SleepyMoon } from "@/app/ui/HandDrawn";
+import HandwrittenText, { HandwrittenArrow } from "@/app/ui/HandwrittenText";
+import { TONES } from "@/app/utils/contants";
+
 import styles from "./Footer.module.css";
-import { Rocket, SleepyMoon } from "../../../../app/ui/HandDrawn";
-import HandwrittenText, { HandwrittenArrow } from "../../../ui/HandwrittenText";
 
 type FooterLink = {
   label: string;
@@ -64,17 +67,6 @@ const columns: FooterColumn[] = [
 ];
 
 const WORDMARK = "Syntaxly";
-
-const TONES = [
-  "#ffd84d",
-  "#ff7ab8",
-  "#8ab6ff",
-  "#ff9a5c",
-  "#b5f23d",
-  "#ffffff",
-  "#ffd84d",
-  "#ff7ab8",
-];
 
 const themes: {
   key: Theme;
@@ -171,7 +163,6 @@ export default function Footer() {
       {...(shown ? { "data-in": "" } : {})}
     >
       <div className={styles.glow} aria-hidden="true" />
-
       <SleepyMoon className={`${styles.decor} ${styles.decorMoon}`} />
       <Rocket className={`${styles.decor} ${styles.decorRocket}`} />
 
@@ -201,7 +192,10 @@ export default function Footer() {
                 aria-pressed={activeTheme === key}
                 title={label}
               >
-                <i className={`${iconClass} ${styles.themeIcon}`} style={{ fontWeight: "normal" }} />
+                <i
+                  className={`${iconClass} ${styles.themeIcon}`}
+                  style={{ fontWeight: "normal" }}
+                />
 
                 <span className={styles.themePalette} aria-hidden="true">
                   {colors.map((color) => (
@@ -273,7 +267,6 @@ export default function Footer() {
 
       <div className={styles.bottom}>
         <p className={styles.copyright}>Syntaxly. All rights reserved.</p>
-
         <h1 className={styles.bigText} aria-label={WORDMARK}>
           {WORDMARK.split("").map((letter, index) => (
             <span

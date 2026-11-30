@@ -11,11 +11,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   width: 100%;
   min-height: 100svh;
   padding: 120px 28px 80px;
-
   overflow: hidden;
   z-index: 1;
   background-color: var(--paper);
@@ -69,8 +67,6 @@
   }
 }
 
-/* Decorative illustrations */
-
 .decor {
   display: block;
   position: absolute;
@@ -107,16 +103,12 @@
   translate: 0 calc(var(--sp) * -120px);
 }
 
-/* Hero content */
-
 .content {
   position: relative;
   z-index: 1;
-
   display: flex;
   flex-direction: column;
   align-items: center;
-
   width: 100%;
   max-width: 1120px;
   margin-top: 20px;
@@ -126,7 +118,6 @@
 .title {
   width: 100%;
   margin: 0;
-
   font-family: var(--font-display);
   font-size: clamp(3.2rem, 8vw, 7.2rem);
   font-weight: 400;
@@ -184,8 +175,6 @@
   }
 }
 
-/* Rotating words */
-
 .rotator {
   display: inline-grid;
   justify-items: center;
@@ -211,8 +200,6 @@
   transition: transform 900ms var(--hero-ease);
 }
 
-/* Highlight */
-
 .highlighted {
   display: inline-block;
   padding: 0.015em 0.11em 0.055em;
@@ -232,12 +219,9 @@
   }
 }
 
-/* Subtitle */
-
 .subtitle {
   max-width: 760px;
   margin: 0;
-
   color: rgba(23, 23, 23, 0.72);
   font-size: clamp(1rem, 1.6vw, 1.25rem);
   line-height: 1.7;
@@ -277,8 +261,6 @@
   }
 }
 
-/* Buttons */
-
 .buttonContainer {
   display: flex;
   align-items: center;
@@ -295,21 +277,16 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-
   min-height: 52px;
   padding: 14px 24px;
-
   border: 1.5px solid transparent;
   border-radius: 999px;
-
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-
   opacity: 0;
-
   transition:
     background-color 220ms ease,
     color 220ms ease,
@@ -448,8 +425,6 @@
   outline-offset: 4px;
 }
 
-/* Handwritten note */
-
 .note {
   position: absolute;
   right: calc(50% + 190px);
@@ -492,8 +467,6 @@
   --draw-delay: 4250ms;
   --draw-dur: 220ms;
 }
-
-/* Syntax card */
 
 .card {
   position: absolute;
@@ -660,8 +633,6 @@
     opacity: 0;
   }
 }
-
-/* Responsive */
 
 @media (min-width: 1200px) {
   .content {
@@ -883,8 +854,6 @@
     width: 5px;
   }
 }
-
-/* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
   .mounted::before,

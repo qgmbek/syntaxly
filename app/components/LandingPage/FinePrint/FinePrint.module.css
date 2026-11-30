@@ -1,7 +1,6 @@
 .section {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --p: 0;
-
   position: relative;
   z-index: 11;
   overflow: hidden;
@@ -9,12 +8,6 @@
   color: var(--ink);
   padding: 120px 24px 80px;
   margin-bottom: 80vh;
-}
-
-@media (max-width: 768px) {
-  .section {
-    margin-bottom: 0;
-  }
 }
 
 .section::before {
@@ -712,6 +705,12 @@
 
   .mark {
     background-size: 100% 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    margin-bottom: 0;
   }
 }
 

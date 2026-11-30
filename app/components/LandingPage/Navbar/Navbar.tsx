@@ -11,8 +11,9 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Bolt, Pointer } from "@/app/ui/HandDrawn";
+
 import styles from "./Navbar.module.css";
-import { Bolt, Pointer } from "../../../../app/ui/HandDrawn";
 
 type MenuKey = "features" | "tools";
 
@@ -275,7 +276,10 @@ export default function Navbar() {
                   }`}
                   aria-hidden="true"
                 >
-                  <i className="ri-arrow-down-s-line" style={{ fontSize: 13, fontWeight: "bold" }} />
+                  <i
+                    className="ri-arrow-down-s-line"
+                    style={{ fontSize: 13, fontWeight: "bold" }}
+                  />
                 </span>
               </button>
             </div>
@@ -326,7 +330,11 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="syntaxly-mobile-menu"
           >
-            {mobileOpen ? <i className="ri-close-line" style={{ fontSize: 24 }} /> : <i className="ri-menu-line" style={{ fontSize: 24 }} />}
+            {mobileOpen ? (
+              <i className="ri-close-line" style={{ fontSize: 24 }} />
+            ) : (
+              <i className="ri-menu-line" style={{ fontSize: 24 }} />
+            )}
           </button>
         </div>
 
@@ -418,7 +426,10 @@ export default function Navbar() {
             className={styles.mobileCta}
             onClick={closeMenus}
           >
-            Get started <span aria-hidden="true"><i className="ri-arrow-right-up-line" /></span>
+            Get started{" "}
+            <span aria-hidden="true">
+              <i className="ri-arrow-right-up-line" />
+            </span>
           </Link>
         </div>
       </div>

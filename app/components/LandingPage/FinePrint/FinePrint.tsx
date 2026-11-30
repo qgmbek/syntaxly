@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./FinePrint.module.css";
-import HandwrittenText from "../../../ui/HandwrittenText";
+import HandwrittenText from "@/app/ui/HandwrittenText";
 import {
   Underline,
   Loop,
   Magnifier,
   Scissors,
-} from "../../../../app/ui/HandDrawn";
+} from "@/app/ui/HandDrawn";
 
 const LINES = [
   {

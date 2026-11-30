@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+
 import { useTheme } from "../../hooks/useTheme";
 import { THEMES, THEME_PREVIEW_COLORS, type ThemeId } from "../../lib/theme";
 import { Sparkle } from "../../ui/HandDrawn";
@@ -88,11 +89,9 @@ export default function ThemeSwitcher({
                 onClick={() => selectTheme(option.id)}
               >
                 <span className={styles.optionLabel}>{option.label}</span>
-
                 <span className={styles.optionDescription}>
                   {option.description}
                 </span>
-
                 <span className={styles.swatchRow} aria-hidden="true">
                   <span
                     className={styles.swatch}
@@ -137,7 +136,11 @@ export default function ThemeSwitcher({
         onFocus={onFocus}
         onBlur={onBlur}
       >
-        <i className={`${open ? "ri-palette-fill" : "ri-palette-line"}`} style={{ fontSize: 18 }} aria-hidden="true" />
+        <i
+          className={`${open ? "ri-palette-fill" : "ri-palette-line"}`}
+          style={{ fontSize: 18 }}
+          aria-hidden="true"
+        />
       </button>
 
       {mounted && panel ? createPortal(panel, document.body) : null}

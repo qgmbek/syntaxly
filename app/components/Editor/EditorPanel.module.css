@@ -288,6 +288,89 @@
   gap: 8px;
 }
 
+.infoEditorBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(16, 0, 46, 0.66);
+  backdrop-filter: blur(4px);
+}
+
+.infoEditorModal {
+  width: min(900px, 100%);
+  max-height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--black);
+  border-radius: 18px;
+  background: var(--column-bg);
+  color: var(--black);
+  box-shadow: 8px 8px 0 var(--black);
+}
+
+.infoEditorHeader,
+.infoEditorFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.infoEditorHeader h2 {
+  margin: 0;
+  font-family: var(--font-sansation), sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.infoEditorHeader p,
+.infoEditorFooter span {
+  margin: 4px 0 0;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.infoEditorClose {
+  all: unset;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+
+.infoEditorClose:hover {
+  background: var(--accent-soft);
+}
+
+.infoEditorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.infoWide {
+  grid-column: 1 / -1;
+}
+
+.infoEditorFooter {
+  background: var(--column-block-bg);
+}
+
 .body {
   display: flex;
   flex: 1;
@@ -926,6 +1009,35 @@
 }
 
 @media (max-width: 768px) {
+  .infoEditorBackdrop {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
+  .infoEditorModal {
+    max-height: 94vh;
+    border-radius: 16px;
+  }
+
+  .infoEditorGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .infoWide {
+    grid-column: auto;
+  }
+
+  .infoEditorHeader,
+  .infoEditorFooter {
+    padding: 12px 16px;
+  }
+
+  .infoEditorFooter span {
+    max-width: 55%;
+  }
+
   .body {
     flex-direction: column;
   }

@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from "react";
 import styles from "./EditorPanel.module.css";
+import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
 
 interface ExplanationData {
   blockTitle: string;
@@ -33,7 +34,28 @@ interface Column {
 interface SyntaxDocument {
   name: string;
   columns: Column[];
+  languageInfo: LanguageInfoData;
 }
+
+const emptyLanguageInfo = (name: string): LanguageInfoData => ({
+  name,
+  tagline: "",
+  description: "",
+  category: "",
+  createdBy: "",
+  yearCreated: 0,
+  latestVersion: "",
+  license: "",
+  website: "",
+  githubStars: "",
+  weeklyDownloads: "",
+  usedBy: [],
+  keyFeatures: [],
+  history: "",
+  useCases: [],
+  popularityRank: "",
+  ecosystem: "",
+});
 
 let nextId = 1;
 const uid = () => `id-${nextId++}-${Date.now()}`;
@@ -436,6 +458,7 @@ export default function EditorPanel() {
   const [doc, setDoc] = useState<SyntaxDocument | null>(null);
   const [activeCol, setActiveCol] = useState<string>("");
   const [jsonPreview, setJsonPreview] = useState(false);
+  const [languageInfoOpen, setLanguageInfoOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{
     type: "success" | "error";
@@ -456,6 +479,7 @@ export default function EditorPanel() {
     setDoc({
       name,
       columns: [firstCol],
+      languageInfo: emptyLanguageInfo(name),
     });
     setActiveCol(firstCol.id);
     setScreen("editor");
@@ -467,13 +491,33 @@ export default function EditorPanel() {
     setActiveCol("");
     setJsonPreview(false);
     setSaveStatus(null);
+    setLanguageInfoOpen(false);
   }, []);
+
+  const updateLanguageInfo = useCallback(
+    (key: keyof LanguageInfoData, value: string | number | string[]) => {
+      setDoc((prev) => {
+        if (!prev) return prev;
+        const languageInfo = {
+          ...prev.languageInfo,
+          [key]: value,
+        } as LanguageInfoData;
+        return {
+          ...prev,
+          ...(key === "name" ? { name: String(value) } : {}),
+          languageInfo,
+        };
+      });
+    },
+    [],
+  );
 
   const handleSave = useCallback(async () => {
     if (!doc) return;
 
     const payload = {
       name: doc.name,
+      languageInfo: doc.languageInfo,
       columns: doc.columns.map((c) => ({
         number: c.number,
         title: c.title,
@@ -653,6 +697,7 @@ export default function EditorPanel() {
 
   const exportData = {
     name: doc!.name,
+    languageInfo: doc!.languageInfo,
     columns: columns.map((c) => ({
       number: c.number,
       title: c.title,
@@ -686,6 +731,15 @@ export default function EditorPanel() {
         </div>
 
         <div className={styles.topActions}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnGhost}`}
+            onClick={() => setLanguageInfoOpen(true)}
+            aria-expanded={languageInfoOpen}
+          >
+            <i className="ri-information-line" />
+            Language info
+          </button>
           <button
             type="button"
             className={`${styles.btn} ${styles.btnGhost}`}
@@ -727,6 +781,190 @@ export default function EditorPanel() {
           >
             <i className="ri-close-line" />
           </button>
+        </div>
+      )}
+
+      {languageInfoOpen && (
+        <div className={styles.infoEditorBackdrop}>
+          <section
+            className={styles.infoEditorModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="language-info-title"
+          >
+            <header className={styles.infoEditorHeader}>
+              <div>
+                <h2 id="language-info-title">Language info</h2>
+                <p>These details appear when a reader clicks the language name.</p>
+              </div>
+              <button
+                type="button"
+                className={styles.infoEditorClose}
+                onClick={() => setLanguageInfoOpen(false)}
+                aria-label="Close language info editor"
+              >
+                <i className="ri-close-line" />
+              </button>
+            </header>
+
+            <div className={styles.infoEditorGrid}>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Name</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.name}
+                  onChange={(event) => updateLanguageInfo("name", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Tagline</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.tagline}
+                  onChange={(event) => updateLanguageInfo("tagline", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Category</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.category}
+                  onChange={(event) => updateLanguageInfo("category", event.target.value)}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Description</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.description}
+                  onChange={(event) => updateLanguageInfo("description", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Created by</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.createdBy}
+                  onChange={(event) => updateLanguageInfo("createdBy", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Year created</span>
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="0"
+                  max="9999"
+                  value={doc!.languageInfo.yearCreated || ""}
+                  onChange={(event) => updateLanguageInfo("yearCreated", Number(event.target.value) || 0)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Latest version</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.latestVersion}
+                  onChange={(event) => updateLanguageInfo("latestVersion", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>License</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.license}
+                  onChange={(event) => updateLanguageInfo("license", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Website</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.website}
+                  onChange={(event) => updateLanguageInfo("website", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>GitHub stars</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.githubStars}
+                  onChange={(event) => updateLanguageInfo("githubStars", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Weekly downloads</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.weeklyDownloads}
+                  onChange={(event) => updateLanguageInfo("weeklyDownloads", event.target.value)}
+                />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Popularity</span>
+                <input
+                  className={styles.input}
+                  value={doc!.languageInfo.popularityRank}
+                  onChange={(event) => updateLanguageInfo("popularityRank", event.target.value)}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>History</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.history}
+                  onChange={(event) => updateLanguageInfo("history", event.target.value)}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Use cases (one per line)</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.useCases.join("\n")}
+                  onChange={(event) => updateLanguageInfo("useCases", event.target.value.split("\n").map((item) => item.trim()).filter(Boolean))}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Key features (one per line)</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.keyFeatures.join("\n")}
+                  onChange={(event) => updateLanguageInfo("keyFeatures", event.target.value.split("\n").map((item) => item.trim()).filter(Boolean))}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Used by (one per line)</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.usedBy.join("\n")}
+                  onChange={(event) => updateLanguageInfo("usedBy", event.target.value.split("\n").map((item) => item.trim()).filter(Boolean))}
+                />
+              </label>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Ecosystem</span>
+                <textarea
+                  className={styles.textarea}
+                  rows={3}
+                  value={doc!.languageInfo.ecosystem}
+                  onChange={(event) => updateLanguageInfo("ecosystem", event.target.value)}
+                />
+              </label>
+            </div>
+            <footer className={styles.infoEditorFooter}>
+              <span>Save the document to store these details.</span>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnPrimary}`}
+                onClick={() => setLanguageInfoOpen(false)}
+              >
+                Done
+              </button>
+            </footer>
+          </section>
         </div>
       )}
 

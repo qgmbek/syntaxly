@@ -165,7 +165,9 @@ export default function LanguageInfoColumn({
                   <div className={styles.statLabel}>Popularity</div>
                 </div>
                 <div className={styles.statCard} style={item(3)}>
-                  <div className={styles.statValue}>{rendered.yearCreated}</div>
+                  <div className={styles.statValue}>
+                    {rendered.yearCreated || "—"}
+                  </div>
                   <div className={styles.statLabel}>Created</div>
                 </div>
               </div>

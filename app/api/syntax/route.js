@@ -1,9 +1,106 @@
-import { getDatabase } from "../../lib/mongodb.js";
+import {
+  databaseErrorResponse,
+  getDatabase,
+} from "../../lib/mongodb.js";
 
 export const runtime = "nodejs";
 
+function logDatabaseError(route, error) {
+  const errorSummary = (value) => {
+    if (!(value instanceof Error)) return null;
+    const code =
+      "code" in value &&
+      (typeof value.code === "string" || typeof value.code === "number")
+        ? `:${value.code}`
+        : "";
+    return `${value.name}${code}`;
+  };
+
+  const failures = [];
+  const seen = new Set();
+  const collect = (value) => {
+    if (!(value instanceof Error) || seen.has(value)) return;
+    seen.add(value);
+    failures.push(errorSummary(value));
+
+    if ("cause" in value && value.cause instanceof Error) {
+      collect(value.cause);
+    }
+
+    if (
+      "reason" in value &&
+      value.reason &&
+      typeof value.reason === "object" &&
+      "servers" in value.reason &&
+      value.reason.servers instanceof Map
+    ) {
+      for (const server of value.reason.servers.values()) {
+        collect(server.error);
+      }
+    }
+  };
+  collect(error);
+
+  const details = [...new Set(failures.filter(Boolean))].join(", ");
+  console.error(`${route} failed (${details})`);
+}
+
+export async function GET() {
+  try {
+    const syntaxes = (await getDatabase()).collection("syntaxes");
+    const documents = await syntaxes
+      .find({}, { projection: { columns: 0 } })
+      .sort({ name: 1 })
+      .toArray();
+
+    return Response.json(
+      documents.map(({ _id, name, createdAt, updatedAt }) => ({
+        id: _id.toString(),
+        name,
+        createdAt,
+        updatedAt,
+      })),
+    );
+  } catch (error) {
+    logDatabaseError("GET /api/syntax", error);
+    return databaseErrorResponse(error);
+  }
+}
+
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isLanguageInfo(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+
+  const stringFields = [
+    "name",
+    "tagline",
+    "description",
+    "category",
+    "createdBy",
+    "latestVersion",
+    "license",
+    "website",
+    "githubStars",
+    "weeklyDownloads",
+    "history",
+    "popularityRank",
+    "ecosystem",
+  ];
+
+  return (
+    stringFields.every((field) => typeof value[field] === "string") &&
+    Number.isInteger(value.yearCreated) &&
+    value.yearCreated >= 0 &&
+    value.yearCreated <= 9999 &&
+    ["usedBy", "keyFeatures", "useCases"].every(
+      (field) =>
+        Array.isArray(value[field]) &&
+        value[field].every((item) => typeof item === "string"),
+    )
+  );
 }
 
 export async function POST(request) {
@@ -25,6 +122,17 @@ export async function POST(request) {
     );
   }
 
+  if (
+    payload.languageInfo !== undefined &&
+    (!isLanguageInfo(payload.languageInfo) ||
+      payload.languageInfo.name.trim() !== name)
+  ) {
+    return Response.json(
+      { error: "languageInfo must be valid and use the document name" },
+      { status: 400 },
+    );
+  }
+
   try {
     const syntaxes = (await getDatabase()).collection("syntaxes");
     const existing = await syntaxes.findOne({
@@ -42,6 +150,7 @@ export async function POST(request) {
     const result = await syntaxes.insertOne({
       name,
       columns: payload.columns,
+      ...(payload.languageInfo ? { languageInfo: payload.languageInfo } : {}),
       createdAt: now,
       updatedAt: now,
     });
@@ -50,8 +159,8 @@ export async function POST(request) {
       { message: `"${name}" saved`, id: result.insertedId },
       { status: 201 },
     );
-  } catch {
-    console.error("POST /api/syntax failed");
-    return Response.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    logDatabaseError("POST /api/syntax", error);
+    return databaseErrorResponse(error);
   }
 }

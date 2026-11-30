@@ -3,8 +3,6 @@
 import React, { useState, useCallback } from "react";
 import styles from "./EditorPanel.module.css";
 
-/* ───────── types ───────── */
-
 interface ExplanationData {
   blockTitle: string;
   what: string;
@@ -32,7 +30,10 @@ interface Column {
   blocks: Block[];
 }
 
-/* ───────── helpers ───────── */
+interface SyntaxDocument {
+  name: string;
+  columns: Column[];
+}
 
 let nextId = 1;
 const uid = () => `id-${nextId++}-${Date.now()}`;
@@ -67,7 +68,7 @@ const emptyColumn = (number: number): Column => ({
   blocks: [emptyBlock()],
 });
 
-/* ───────── sub-components ───────── */
+type Screen = "actions" | "create-name" | "editor";
 
 function BlockEditor({
   block,
@@ -107,7 +108,6 @@ function BlockEditor({
     [block, onChange],
   );
 
-  /* keep explanation.blockTitle in sync with block title */
   const handleTitleChange = useCallback(
     (v: string) => {
       onChange({
@@ -121,7 +121,6 @@ function BlockEditor({
 
   return (
     <div className={styles.blockEditor}>
-      {/* ── block header ── */}
       <div className={styles.blockHeader}>
         <button
           type="button"
@@ -175,10 +174,8 @@ function BlockEditor({
         </div>
       </div>
 
-      {/* ── block body ── */}
       {expanded && (
         <div className={styles.blockBody}>
-          {/* row: code + language */}
           <div className={styles.codeRow}>
             <div className={styles.fieldGroup} style={{ flex: 1 }}>
               <label className={styles.label}>Code snippet</label>
@@ -212,7 +209,6 @@ function BlockEditor({
             </div>
           </div>
 
-          {/* explanation fields */}
           <div className={styles.explSection}>
             <div className={styles.explTitle}>
               <i className="ri-book-open-line" />
@@ -264,7 +260,6 @@ function BlockEditor({
               />
             </div>
 
-            {/* meta row */}
             <div className={styles.metaRow}>
               <div className={styles.fieldGroup}>
                 <label className={styles.label}>Version</label>
@@ -314,33 +309,239 @@ function BlockEditor({
   );
 }
 
-/* ───────── main panel ───────── */
+function ActionsScreen({
+  onSelect,
+}: {
+  onSelect: (action: "create" | "update" | "delete") => void;
+}) {
+  return (
+    <div className={styles.actionsScreen}>
+      <div className={styles.actionsHeader}>
+        <i className="ri-code-s-slash-line" style={{ fontSize: 36 }} />
+        <h1 className={styles.actionsTitle}>Syntaxly Editor</h1>
+        <p className={styles.actionsSubtitle}>
+          Manage your syntax documents
+        </p>
+      </div>
+
+      <div className={styles.actionsGrid}>
+        <button
+          type="button"
+          className={styles.actionCard}
+          onClick={() => onSelect("create")}
+        >
+          <div className={styles.actionIcon}>
+            <i className="ri-add-circle-line" />
+          </div>
+          <div className={styles.actionLabel}>Create</div>
+          <div className={styles.actionDesc}>
+            New language or framework syntax
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.actionCard} ${styles.actionCardDisabled}`}
+          disabled
+        >
+          <div className={styles.actionIcon}>
+            <i className="ri-edit-line" />
+          </div>
+          <div className={styles.actionLabel}>Update</div>
+          <div className={styles.actionDesc}>
+            Edit an existing syntax document
+          </div>
+          <span className={styles.actionBadge}>Needs DB</span>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.actionCard} ${styles.actionCardDisabled}`}
+          disabled
+        >
+          <div className={styles.actionIcon}>
+            <i className="ri-delete-bin-line" />
+          </div>
+          <div className={styles.actionLabel}>Delete</div>
+          <div className={styles.actionDesc}>
+            Remove a syntax document
+          </div>
+          <span className={styles.actionBadge}>Needs DB</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CreateNameScreen({
+  onBack,
+  onContinue,
+}: {
+  onBack: () => void;
+  onContinue: (name: string) => void;
+}) {
+  const [name, setName] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (trimmed) onContinue(trimmed);
+  };
+
+  return (
+    <div className={styles.nameScreen}>
+      <button
+        type="button"
+        className={styles.backBtn}
+        onClick={onBack}
+      >
+        <i className="ri-arrow-left-line" />
+        Back
+      </button>
+
+      <form className={styles.nameForm} onSubmit={handleSubmit}>
+        <div className={styles.nameIcon}>
+          <i className="ri-terminal-box-line" />
+        </div>
+        <h2 className={styles.nameHeading}>
+          What language or framework?
+        </h2>
+        <p className={styles.nameHint}>
+          e.g. React, Python, Rust, Go, TypeScript…
+        </p>
+
+        <input
+          className={styles.nameInput}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Enter name…"
+          autoFocus
+        />
+
+        <button
+          type="submit"
+          className={`${styles.btn} ${styles.btnPrimary} ${styles.nameSubmit}`}
+          disabled={!name.trim()}
+        >
+          <i className="ri-arrow-right-line" />
+          Start Building
+        </button>
+      </form>
+    </div>
+  );
+}
 
 export default function EditorPanel() {
-  const [columns, setColumns] = useState<Column[]>([emptyColumn(1)]);
-  const [activeCol, setActiveCol] = useState<string>(columns[0].id);
+  const [screen, setScreen] = useState<Screen>("actions");
+  const [doc, setDoc] = useState<SyntaxDocument | null>(null);
+  const [activeCol, setActiveCol] = useState<string>("");
   const [jsonPreview, setJsonPreview] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
-  /* ── column ops ── */
+  const handleActionSelect = useCallback(
+    (action: "create" | "update" | "delete") => {
+      if (action === "create") {
+        setScreen("create-name");
+      }
+    },
+    [],
+  );
+
+  const handleNameContinue = useCallback((name: string) => {
+    const firstCol = emptyColumn(1);
+    setDoc({
+      name,
+      columns: [firstCol],
+    });
+    setActiveCol(firstCol.id);
+    setScreen("editor");
+  }, []);
+
+  const handleBackToActions = useCallback(() => {
+    setScreen("actions");
+    setDoc(null);
+    setActiveCol("");
+    setJsonPreview(false);
+    setSaveStatus(null);
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    if (!doc) return;
+
+    const payload = {
+      name: doc.name,
+      columns: doc.columns.map((c) => ({
+        number: c.number,
+        title: c.title,
+        blocks: c.blocks.map(
+          ({ title, code, language, unique, explanation }) => ({
+            title,
+            code,
+            language,
+            ...(unique ? { unique: true } : {}),
+            explanation,
+          }),
+        ),
+      })),
+    };
+
+    setSaving(true);
+    setSaveStatus(null);
+
+    try {
+      const res = await fetch("/api/syntax", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setSaveStatus({ type: "error", message: data.error || "Save failed" });
+      } else {
+        setSaveStatus({ type: "success", message: data.message });
+      }
+    } catch {
+      setSaveStatus({
+        type: "error",
+        message: "Cannot reach API. Is the server running?",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }, [doc]);
+
+  const columns = doc?.columns ?? [];
+
   const addColumn = useCallback(() => {
-    setColumns((prev) => {
-      const col = emptyColumn(prev.length + 1);
+    setDoc((prev) => {
+      if (!prev) return prev;
+      const col = emptyColumn(prev.columns.length + 1);
       setActiveCol(col.id);
-      return [...prev, col];
+      return { ...prev, columns: [...prev.columns, col] };
     });
   }, []);
 
   const removeColumn = useCallback(
     (id: string) => {
-      setColumns((prev) => {
-        const next = prev.filter((c) => c.id !== id);
+      setDoc((prev) => {
+        if (!prev) return prev;
+        const next = prev.columns.filter((c) => c.id !== id);
         if (next.length === 0) {
           const fresh = emptyColumn(1);
           setActiveCol(fresh.id);
-          return [fresh];
+          return { ...prev, columns: [fresh] };
         }
         if (activeCol === id) setActiveCol(next[0].id);
-        return next.map((c, i) => ({ ...c, number: i + 1 }));
+        return {
+          ...prev,
+          columns: next.map((c, i) => ({ ...c, number: i + 1 })),
+        };
       });
     },
     [activeCol],
@@ -348,85 +549,140 @@ export default function EditorPanel() {
 
   const updateColumn = useCallback(
     (id: string, patch: Partial<Omit<Column, "id">>) => {
-      setColumns((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, ...patch } : c)),
-      );
+      setDoc((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          columns: prev.columns.map((c) =>
+            c.id === id ? { ...c, ...patch } : c,
+          ),
+        };
+      });
     },
     [],
   );
 
-  /* ── block ops (scoped to a column) ── */
   const addBlock = useCallback((colId: string) => {
-    setColumns((prev) =>
-      prev.map((c) =>
-        c.id === colId ? { ...c, blocks: [...c.blocks, emptyBlock()] } : c,
-      ),
-    );
+    setDoc((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        columns: prev.columns.map((c) =>
+          c.id === colId ? { ...c, blocks: [...c.blocks, emptyBlock()] } : c,
+        ),
+      };
+    });
   }, []);
 
   const removeBlock = useCallback((colId: string, blockId: string) => {
-    setColumns((prev) =>
-      prev.map((c) => {
-        if (c.id !== colId) return c;
-        const next = c.blocks.filter((b) => b.id !== blockId);
-        return { ...c, blocks: next.length ? next : [emptyBlock()] };
-      }),
-    );
+    setDoc((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        columns: prev.columns.map((c) => {
+          if (c.id !== colId) return c;
+          const next = c.blocks.filter((b) => b.id !== blockId);
+          return { ...c, blocks: next.length ? next : [emptyBlock()] };
+        }),
+      };
+    });
   }, []);
 
   const updateBlock = useCallback(
     (colId: string, blockId: string, updated: Block) => {
-      setColumns((prev) =>
-        prev.map((c) =>
-          c.id === colId
-            ? {
-                ...c,
-                blocks: c.blocks.map((b) => (b.id === blockId ? updated : b)),
-              }
-            : c,
-        ),
-      );
+      setDoc((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          columns: prev.columns.map((c) =>
+            c.id === colId
+              ? {
+                  ...c,
+                  blocks: c.blocks.map((b) =>
+                    b.id === blockId ? updated : b,
+                  ),
+                }
+              : c,
+          ),
+        };
+      });
     },
     [],
   );
 
   const moveBlock = useCallback(
     (colId: string, fromIdx: number, toIdx: number) => {
-      setColumns((prev) =>
-        prev.map((c) => {
-          if (c.id !== colId) return c;
-          const blocks = [...c.blocks];
-          const [moved] = blocks.splice(fromIdx, 1);
-          blocks.splice(toIdx, 0, moved);
-          return { ...c, blocks };
-        }),
-      );
+      setDoc((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          columns: prev.columns.map((c) => {
+            if (c.id !== colId) return c;
+            const blocks = [...c.blocks];
+            const [moved] = blocks.splice(fromIdx, 1);
+            blocks.splice(toIdx, 0, moved);
+            return { ...c, blocks };
+          }),
+        };
+      });
     },
     [],
   );
 
-  const activeColumn = columns.find((c) => c.id === activeCol) ?? columns[0];
+  if (screen === "actions") {
+    return (
+      <div className={styles.panel}>
+        <ActionsScreen onSelect={handleActionSelect} />
+      </div>
+    );
+  }
 
-  /* ── build export JSON (matches data.ts shape) ── */
-  const exportData = columns.map((c) => ({
-    number: c.number,
-    title: c.title,
-    blocks: c.blocks.map(({ title, code, language, unique, explanation }) => ({
-      title,
-      code,
-      language,
-      ...(unique ? { unique: true } : {}),
-      explanation,
+  if (screen === "create-name") {
+    return (
+      <div className={styles.panel}>
+        <CreateNameScreen
+          onBack={handleBackToActions}
+          onContinue={handleNameContinue}
+        />
+      </div>
+    );
+  }
+
+  const activeColumn =
+    columns.find((c) => c.id === activeCol) ?? columns[0];
+
+  const exportData = {
+    name: doc!.name,
+    columns: columns.map((c) => ({
+      number: c.number,
+      title: c.title,
+      blocks: c.blocks.map(
+        ({ title, code, language, unique, explanation }) => ({
+          title,
+          code,
+          language,
+          ...(unique ? { unique: true } : {}),
+          explanation,
+        }),
+      ),
     })),
-  }));
+  };
 
   return (
     <div className={styles.panel}>
-      {/* ══════ top bar ══════ */}
       <header className={styles.topbar}>
-        <div className={styles.logo}>
-          <i className="ri-code-s-slash-line" style={{ fontSize: 22 }} />
-          <span>Syntaxly Editor</span>
+        <div className={styles.topbarLeft}>
+          <button
+            type="button"
+            className={styles.topBackBtn}
+            onClick={handleBackToActions}
+          >
+            <i className="ri-arrow-left-line" />
+          </button>
+          <div className={styles.logo}>
+            <span className={styles.logoLabel}>Creating</span>
+            <span className={styles.logoName}>{doc!.name}</span>
+          </div>
         </div>
 
         <div className={styles.topActions}>
@@ -438,11 +694,43 @@ export default function EditorPanel() {
             <i className="ri-code-box-line" />
             {jsonPreview ? "Editor" : "Preview JSON"}
           </button>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            onClick={handleSave}
+            disabled={saving}
+          >
+            <i className={saving ? "ri-loader-4-line" : "ri-save-line"} />
+            {saving ? "Saving…" : "Save"}
+          </button>
         </div>
       </header>
 
+      {saveStatus && (
+        <div
+          className={`${styles.toast} ${
+            saveStatus.type === "success" ? styles.toastSuccess : styles.toastError
+          }`}
+        >
+          <i
+            className={
+              saveStatus.type === "success"
+                ? "ri-check-line"
+                : "ri-error-warning-line"
+            }
+          />
+          {saveStatus.message}
+          <button
+            type="button"
+            className={styles.toastClose}
+            onClick={() => setSaveStatus(null)}
+          >
+            <i className="ri-close-line" />
+          </button>
+        </div>
+      )}
+
       <div className={styles.body}>
-        {/* ══════ sidebar: column tabs ══════ */}
         <aside className={styles.sidebar}>
           <div className={styles.sideHead}>
             <span>Columns</span>
@@ -495,7 +783,6 @@ export default function EditorPanel() {
           </div>
         </aside>
 
-        {/* ══════ main content ══════ */}
         <main className={styles.main}>
           {jsonPreview ? (
             <div className={styles.jsonPreview}>
@@ -503,7 +790,6 @@ export default function EditorPanel() {
             </div>
           ) : (
             <>
-              {/* column title */}
               <div className={styles.colHeader}>
                 <div className={styles.colHeaderLeft}>
                   <span className={styles.colHeaderNum}>
@@ -528,7 +814,6 @@ export default function EditorPanel() {
                 </button>
               </div>
 
-              {/* blocks */}
               <div className={styles.blockList}>
                 {activeColumn.blocks.map((block, i) => (
                   <BlockEditor

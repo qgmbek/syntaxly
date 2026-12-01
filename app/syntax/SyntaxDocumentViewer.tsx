@@ -465,8 +465,8 @@ export default function SyntaxDocumentViewer({
                 "--name-font-size": `${Math.max(
                   8,
                   Math.min(
-                    18,
-                    220 / Math.max(Array.from(document.name).length, 1),
+                    22,
+                    260 / Math.max(Array.from(document.name).length, 1),
                   ),
                 )}px`,
               } as React.CSSProperties}

@@ -18,18 +18,20 @@
 }
 
 .sidebar {
-  max-width: 80px;
+  width: 30px;
+  max-width: 30px;
+  flex: 0 0 30px;
   height: 100vh;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: hidden;
+  overscroll-behavior: none;
   scrollbar-width: none;
   background-color: var(--primary);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: clamp(12px, 2vh, 20px);
+  justify-content: space-evenly;
+  gap: 0;
   padding: 14px 0;
   box-sizing: border-box;
   border-right: 1px solid rgba(0, 0, 0, 0.11);
@@ -77,8 +79,8 @@
   writing-mode: vertical-rl;
   text-orientation: upright;
   color: var(--black);
-  font-size: var(--name-font-size, 18px);
-  line-height: 1.2;
+  font-size: var(--name-font-size, 22px);
+  letter-spacing: -0.12em;
   max-width: 100%;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -110,8 +112,8 @@
   flex-direction: column;
   flex-shrink: 0;
   align-items: center;
-  gap: 4px;
-  margin-top: 0;
+  gap: 2px;
+  margin-top: 14px;
 }
 
 .fontBtn {
@@ -155,6 +157,9 @@
 }
 
 .sidebarButton {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
   z-index: 100;
   border-radius: 50%;
   border: none;
@@ -416,6 +421,7 @@
   .sidebar {
     width: 100%;
     max-width: none;
+    flex: 0 0 auto;
     height: auto;
     overflow: visible;
     min-height: var(--dock-h);
@@ -439,7 +445,6 @@
     writing-mode: horizontal-tb;
     text-orientation: mixed;
     font-size: 22px;
-    letter-spacing: 0.12em;
     text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -513,6 +518,7 @@
   .sidebarButton {
     width: 44px;
     height: 44px;
+    flex: 0 0 44px;
   }
 
   .sidebarTip {

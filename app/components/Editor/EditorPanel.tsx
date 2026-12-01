@@ -32,6 +32,7 @@ interface Column {
 }
 
 interface SyntaxDocument {
+  id?: string;
   name: string;
   columns: Column[];
   languageInfo: LanguageInfoData;
@@ -90,7 +91,121 @@ const emptyColumn = (number: number): Column => ({
   blocks: [emptyBlock()],
 });
 
-type Screen = "actions" | "create-name" | "editor";
+type Screen =
+  | "actions"
+  | "create-name"
+  | "update-name"
+  | "delete-name"
+  | "delete-confirm"
+  | "delete-success"
+  | "editor";
+
+interface SyntaxListItem {
+  id: string;
+  name: string;
+}
+
+function normalizeSyntaxDocument(value: Record<string, unknown>): SyntaxDocument {
+  const name = typeof value.name === "string" ? value.name : "Untitled";
+  const rawInfo =
+    value.languageInfo &&
+    typeof value.languageInfo === "object" &&
+    !Array.isArray(value.languageInfo)
+      ? (value.languageInfo as Partial<LanguageInfoData>)
+      : {};
+  const languageInfo = {
+    ...emptyLanguageInfo(name),
+    ...rawInfo,
+    name,
+    usedBy: Array.isArray(rawInfo.usedBy) ? rawInfo.usedBy : [],
+    keyFeatures: Array.isArray(rawInfo.keyFeatures) ? rawInfo.keyFeatures : [],
+    useCases: Array.isArray(rawInfo.useCases) ? rawInfo.useCases : [],
+  } as LanguageInfoData;
+  const rawColumns = Array.isArray(value.columns) ? value.columns : [];
+  const columns = rawColumns.map((rawColumn, index): Column => {
+    const column = rawColumn as Record<string, unknown>;
+    const title = typeof column.title === "string" ? column.title : "";
+    const rawBlocks = Array.isArray(column.blocks) ? column.blocks : [];
+    const blocks = rawBlocks.map((rawBlock): Block => {
+      const block = rawBlock as Record<string, unknown>;
+      const blockTitle = typeof block.title === "string" ? block.title : "";
+      const rawExplanation =
+        block.explanation &&
+        typeof block.explanation === "object" &&
+        !Array.isArray(block.explanation)
+          ? (block.explanation as Partial<ExplanationData>)
+          : {};
+      const difficulty = rawExplanation.difficulty;
+
+      return {
+        id: uid(),
+        title: blockTitle,
+        code: typeof block.code === "string" ? block.code : "",
+        language: typeof block.language === "string" ? block.language : "js",
+        unique: block.unique === true,
+        explanation: {
+          ...emptyExplanation(blockTitle),
+          ...rawExplanation,
+          blockTitle,
+          difficulty:
+            difficulty === "intermediate" || difficulty === "advanced"
+              ? difficulty
+              : "beginner",
+          memoryUsage:
+            typeof rawExplanation.memoryUsage === "number"
+              ? rawExplanation.memoryUsage
+              : 0,
+        } as ExplanationData,
+      };
+    });
+
+    return {
+      id: uid(),
+      number:
+        typeof column.number === "number" && Number.isFinite(column.number)
+          ? column.number
+          : index + 1,
+      title,
+      blocks: blocks.length ? blocks : [emptyBlock()],
+    };
+  });
+
+  return {
+    id: typeof value.id === "string" ? value.id : undefined,
+    name,
+    languageInfo,
+    columns: columns.length ? columns : [emptyColumn(1)],
+  };
+}
+
+async function readResponseData(response: Response) {
+  return response.json().catch(() => ({}));
+}
+
+async function findSyntaxByName(name: string): Promise<SyntaxListItem> {
+  const response = await fetch("/api/syntax");
+  const data = await readResponseData(response);
+
+  if (!response.ok) {
+    throw new Error(data.error || "Could not load syntax documents.");
+  }
+
+  if (!Array.isArray(data)) {
+    throw new Error("The syntax list response was invalid.");
+  }
+
+  const syntax = data.find(
+    (item: SyntaxListItem) =>
+      typeof item.name === "string" &&
+      item.name.trim().toLowerCase() === name.trim().toLowerCase(),
+  );
+
+  if (!syntax?.id) {
+    throw new Error(`No syntax document named "${name}" was found.`);
+  }
+
+  return syntax;
+}
 
 function BlockEditor({
   block,
@@ -363,8 +478,8 @@ function ActionsScreen({
 
         <button
           type="button"
-          className={`${styles.actionCard} ${styles.actionCardDisabled}`}
-          disabled
+          className={styles.actionCard}
+          onClick={() => onSelect("update")}
         >
           <div className={styles.actionIcon}>
             <i className="ri-edit-line" />
@@ -373,13 +488,12 @@ function ActionsScreen({
           <div className={styles.actionDesc}>
             Edit an existing syntax document
           </div>
-          <span className={styles.actionBadge}>Needs DB</span>
         </button>
 
         <button
           type="button"
-          className={`${styles.actionCard} ${styles.actionCardDisabled}`}
-          disabled
+          className={styles.actionCard}
+          onClick={() => onSelect("delete")}
         >
           <div className={styles.actionIcon}>
             <i className="ri-delete-bin-line" />
@@ -388,7 +502,6 @@ function ActionsScreen({
           <div className={styles.actionDesc}>
             Remove a syntax document
           </div>
-          <span className={styles.actionBadge}>Needs DB</span>
         </button>
       </div>
     </div>
@@ -453,6 +566,173 @@ function CreateNameScreen({
   );
 }
 
+function LookupNameScreen({
+  action,
+  error,
+  loading,
+  onBack,
+  onSubmit,
+}: {
+  action: "update" | "delete";
+  error: string | null;
+  loading: boolean;
+  onBack: () => void;
+  onSubmit: (name: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const isUpdate = action === "update";
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (trimmed && !loading) onSubmit(trimmed);
+  };
+
+  return (
+    <div className={styles.nameScreen}>
+      <button
+        type="button"
+        className={styles.backBtn}
+        onClick={onBack}
+        disabled={loading}
+      >
+        <i className="ri-arrow-left-line" />
+        Back
+      </button>
+
+      <form className={styles.nameForm} onSubmit={handleSubmit}>
+        <div className={styles.nameIcon}>
+          <i className={isUpdate ? "ri-edit-box-line" : "ri-delete-bin-line"} />
+        </div>
+        <h2 className={styles.nameHeading}>
+          {isUpdate ? "What should we update?" : "What should we delete?"}
+        </h2>
+        <p className={styles.nameHint}>
+          Enter the language or framework name
+        </p>
+
+        <input
+          className={styles.nameInput}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Enter name…"
+          autoFocus
+          aria-label="Language or framework name"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "lookup-name-error" : undefined}
+        />
+
+        {error && (
+          <p id="lookup-name-error" className={styles.formError} role="alert">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className={`${styles.btn} ${styles.btnPrimary} ${styles.nameSubmit}`}
+          disabled={!name.trim() || loading}
+        >
+          <i className={loading ? "ri-loader-4-line" : "ri-search-line"} />
+          {loading ? "Looking up…" : "Find document"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function DeleteConfirmScreen({
+  name,
+  error,
+  saving,
+  onBack,
+  onCancel,
+  onConfirm,
+}: {
+  name: string;
+  error: string | null;
+  saving: boolean;
+  onBack: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div className={styles.nameScreen}>
+      <button
+        type="button"
+        className={styles.backBtn}
+        onClick={onBack}
+        disabled={saving}
+      >
+        <i className="ri-arrow-left-line" />
+        Back
+      </button>
+
+      <div className={styles.nameForm}>
+        <div className={styles.nameIcon}>
+          <i className="ri-error-warning-line" />
+        </div>
+        <h2 className={styles.nameHeading}>Confirm deletion</h2>
+        <p className={styles.confirmCopy}>
+          Delete <strong>{name}</strong>? This will permanently remove its
+          syntax document.
+        </p>
+        {error && (
+          <p className={styles.formError} role="alert">
+            {error}
+          </p>
+        )}
+        <div className={styles.confirmActions}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnGhost}`}
+            onClick={onCancel}
+            disabled={saving}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={onConfirm}
+            disabled={saving}
+          >
+            <i className={saving ? "ri-loader-4-line" : "ri-delete-bin-line"} />
+            {saving ? "Deleting…" : "Delete document"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DeleteSuccessScreen({
+  message,
+  onDone,
+}: {
+  message: string;
+  onDone: () => void;
+}) {
+  return (
+    <div className={styles.nameScreen}>
+      <div className={styles.nameForm}>
+        <div className={`${styles.nameIcon} ${styles.successIcon}`}>
+          <i className="ri-checkbox-circle-line" />
+        </div>
+        <h2 className={styles.nameHeading}>Document deleted</h2>
+        <p className={styles.confirmCopy}>{message}</p>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary} ${styles.nameSubmit}`}
+          onClick={onDone}
+        >
+          Back to actions
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function EditorPanel() {
   const [screen, setScreen] = useState<Screen>("actions");
   const [doc, setDoc] = useState<SyntaxDocument | null>(null);
@@ -460,6 +740,12 @@ export default function EditorPanel() {
   const [jsonPreview, setJsonPreview] = useState(false);
   const [languageInfoOpen, setLanguageInfoOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SyntaxListItem | null>(null);
+  const [deleteSaving, setDeleteSaving] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteSuccessMessage, setDeleteSuccessMessage] = useState("");
   const [saveStatus, setSaveStatus] = useState<{
     type: "success" | "error";
     message: string;
@@ -469,6 +755,11 @@ export default function EditorPanel() {
     (action: "create" | "update" | "delete") => {
       if (action === "create") {
         setScreen("create-name");
+      } else {
+        setLookupError(null);
+        setDeleteError(null);
+        setDeleteTarget(null);
+        setScreen(action === "update" ? "update-name" : "delete-name");
       }
     },
     [],
@@ -482,6 +773,8 @@ export default function EditorPanel() {
       languageInfo: emptyLanguageInfo(name),
     });
     setActiveCol(firstCol.id);
+    setJsonPreview(false);
+    setSaveStatus(null);
     setScreen("editor");
   }, []);
 
@@ -492,7 +785,88 @@ export default function EditorPanel() {
     setJsonPreview(false);
     setSaveStatus(null);
     setLanguageInfoOpen(false);
+    setLookupError(null);
+    setLookupLoading(false);
+    setDeleteTarget(null);
+    setDeleteError(null);
+    setDeleteSuccessMessage("");
   }, []);
+
+  const handleUpdateLookup = useCallback(async (name: string) => {
+    setLookupLoading(true);
+    setLookupError(null);
+
+    try {
+      const syntax = await findSyntaxByName(name);
+      const response = await fetch(`/api/syntax/${encodeURIComponent(syntax.id)}`);
+      const data = await readResponseData(response);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not load that syntax document.");
+      }
+
+      const loaded = normalizeSyntaxDocument(data as Record<string, unknown>);
+      loaded.id = syntax.id;
+      setDoc(loaded);
+      setActiveCol(loaded.columns[0]?.id ?? "");
+      setJsonPreview(false);
+      setLanguageInfoOpen(false);
+      setSaveStatus(null);
+      setScreen("editor");
+    } catch (error) {
+      setLookupError(
+        error instanceof Error ? error.message : "Could not load that document.",
+      );
+    } finally {
+      setLookupLoading(false);
+    }
+  }, []);
+
+  const handleDeleteLookup = useCallback(async (name: string) => {
+    setLookupLoading(true);
+    setLookupError(null);
+
+    try {
+      const syntax = await findSyntaxByName(name);
+      setDeleteTarget(syntax);
+      setDeleteError(null);
+      setScreen("delete-confirm");
+    } catch (error) {
+      setLookupError(
+        error instanceof Error ? error.message : "Could not find that document.",
+      );
+    } finally {
+      setLookupLoading(false);
+    }
+  }, []);
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTarget) return;
+
+    setDeleteSaving(true);
+    setDeleteError(null);
+
+    try {
+      const response = await fetch(
+        `/api/syntax/${encodeURIComponent(deleteTarget.id)}`,
+        { method: "DELETE" },
+      );
+      const data = await readResponseData(response);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not delete that document.");
+      }
+
+      setDeleteSuccessMessage(`"${deleteTarget.name}" was deleted successfully.`);
+      setScreen("delete-success");
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error ? error.message : "Could not delete that document.",
+      );
+    } finally {
+      setDeleteSaving(false);
+    }
+  }, [deleteTarget]);
 
   const updateLanguageInfo = useCallback(
     (key: keyof LanguageInfoData, value: string | number | string[]) => {
@@ -537,18 +911,27 @@ export default function EditorPanel() {
     setSaveStatus(null);
 
     try {
-      const res = await fetch("/api/syntax", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        doc.id ? `/api/syntax/${encodeURIComponent(doc.id)}` : "/api/syntax",
+        {
+          method: doc.id ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        setSaveStatus({ type: "error", message: data.error || "Save failed" });
+        setSaveStatus({
+          type: "error",
+          message: data.error || (doc.id ? "Update failed" : "Save failed"),
+        });
       } else {
-        setSaveStatus({ type: "success", message: data.message });
+        setSaveStatus({
+          type: "success",
+          message: data.message || (doc.id ? "Document updated." : "Document saved."),
+        });
       }
     } catch {
       setSaveStatus({
@@ -692,6 +1075,49 @@ export default function EditorPanel() {
     );
   }
 
+  if (screen === "update-name" || screen === "delete-name") {
+    return (
+      <div className={styles.panel}>
+        <LookupNameScreen
+          action={screen === "update-name" ? "update" : "delete"}
+          error={lookupError}
+          loading={lookupLoading}
+          onBack={handleBackToActions}
+          onSubmit={screen === "update-name" ? handleUpdateLookup : handleDeleteLookup}
+        />
+      </div>
+    );
+  }
+
+  if (screen === "delete-confirm" && deleteTarget) {
+    return (
+      <div className={styles.panel}>
+        <DeleteConfirmScreen
+          name={deleteTarget.name}
+          error={deleteError}
+          saving={deleteSaving}
+          onBack={() => {
+            setDeleteError(null);
+            setScreen("delete-name");
+          }}
+          onCancel={handleBackToActions}
+          onConfirm={handleConfirmDelete}
+        />
+      </div>
+    );
+  }
+
+  if (screen === "delete-success") {
+    return (
+      <div className={styles.panel}>
+        <DeleteSuccessScreen
+          message={deleteSuccessMessage}
+          onDone={handleBackToActions}
+        />
+      </div>
+    );
+  }
+
   const activeColumn =
     columns.find((c) => c.id === activeCol) ?? columns[0];
 
@@ -725,7 +1151,9 @@ export default function EditorPanel() {
             <i className="ri-arrow-left-line" />
           </button>
           <div className={styles.logo}>
-            <span className={styles.logoLabel}>Creating</span>
+            <span className={styles.logoLabel}>
+              {doc!.id ? "Editing" : "Creating"}
+            </span>
             <span className={styles.logoName}>{doc!.name}</span>
           </div>
         </div>
@@ -755,7 +1183,13 @@ export default function EditorPanel() {
             disabled={saving}
           >
             <i className={saving ? "ri-loader-4-line" : "ri-save-line"} />
-            {saving ? "Saving…" : "Save"}
+            {saving
+              ? doc!.id
+                ? "Updating…"
+                : "Saving…"
+              : doc!.id
+                ? "Update"
+                : "Save"}
           </button>
         </div>
       </header>

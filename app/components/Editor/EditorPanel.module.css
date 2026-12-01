@@ -464,6 +464,7 @@
 }
 
 .colTab {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -647,6 +648,7 @@
 }
 
 .blockEditor {
+  position: relative;
   border-radius: 14px;
   background: var(--column-block-bg);
   overflow: hidden;
@@ -1168,4 +1170,29 @@
 
 .blockEditor.incomplete {
   outline-color: rgba(198, 40, 40, 0.52);
+}
+
+.dragHandle {
+  all: unset;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  opacity: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:hover {
+  color: var(--secondary);
+}
+
+.blockHeader .dragHandle {
+  color: var(--black);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
 }

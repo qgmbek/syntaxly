@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo, useEffect } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import styles from "./EditorPanel.module.css";
 import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
 
@@ -207,6 +208,64 @@ async function findSyntaxByName(name: string): Promise<SyntaxListItem> {
   return syntax;
 }
 
+function ColumnReorderItem({
+  column,
+  active,
+  canRemove,
+  onSelect,
+  onRemove,
+}: {
+  column: Column;
+  active: boolean;
+  canRemove: boolean;
+  onSelect: () => void;
+  onRemove: () => void;
+}) {
+  const dragControls = useDragControls();
+
+  return (
+    <Reorder.Item
+      as="div"
+      value={column.id}
+      dragListener={false}
+      dragControls={dragControls}
+      className={`${styles.colTab} ${active ? styles.colTabActive : ""}`}
+      onClick={onSelect}
+      role="button"
+      tabIndex={0}
+      style={{ position: "relative" }}
+      onKeyDown={(event) => event.key === "Enter" && onSelect()}
+    >
+      <button
+        type="button"
+        className={styles.dragHandle}
+        onPointerDown={(event) => dragControls.start(event)}
+        onClick={(event) => event.stopPropagation()}
+        aria-label={`Reorder column ${column.number}`}
+        title="Drag to reorder"
+      >
+        <i className="ri-draggable" />
+      </button>
+      <span className={styles.colNum}>{column.number}</span>
+      <span className={styles.colName}>{column.title || "Untitled"}</span>
+      <span className={styles.colCount}>{column.blocks.length}</span>
+      {canRemove && (
+        <button
+          type="button"
+          className={styles.colRemove}
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove();
+          }}
+          title="Remove column"
+        >
+          <i className="ri-close-line" />
+        </button>
+      )}
+    </Reorder.Item>
+  );
+}
+
 function BlockEditor({
   block,
   index,
@@ -229,6 +288,7 @@ function BlockEditor({
   isLast: boolean;
 }) {
   const [expanded, setExpanded] = useState(true);
+  const dragControls = useDragControls();
 
   const set = useCallback(
     <K extends keyof Block>(key: K, value: Block[K]) => {
@@ -261,10 +321,24 @@ function BlockEditor({
   const incomplete = !block.title.trim() || !block.code.trim();
 
   return (
-    <div
+    <Reorder.Item
+      as="div"
+      value={block.id}
+      dragListener={false}
+      dragControls={dragControls}
       className={`${styles.blockEditor} ${incomplete ? styles.incomplete : ""}`}
+      style={{ position: "relative" }}
     >
       <div className={styles.blockHeader}>
+        <button
+          type="button"
+          className={styles.dragHandle}
+          onPointerDown={(event) => dragControls.start(event)}
+          aria-label={`Reorder block ${index + 1}`}
+          title="Drag to reorder"
+        >
+          <i className="ri-draggable" />
+        </button>
         <button
           type="button"
           className={styles.expandBtn}
@@ -456,7 +530,7 @@ function BlockEditor({
           </div>
         </div>
       )}
-    </div>
+    </Reorder.Item>
   );
 }
 
@@ -1052,6 +1126,23 @@ export default function EditorPanel() {
     [doc, activeCol],
   );
 
+  const reorderColumns = useCallback((orderedIds: string[]) => {
+    setDoc((prev) => {
+      if (!prev) return prev;
+
+      const columnsById = new Map(
+        prev.columns.map((column) => [column.id, column] as const),
+      );
+      return {
+        ...prev,
+        columns: orderedIds.flatMap((id, index) => {
+          const column = columnsById.get(id);
+          return column ? [{ ...column, number: index + 1 }] : [];
+        }),
+      };
+    });
+  }, []);
+
   const updateColumn = useCallback(
     (id: string, patch: Partial<Omit<Column, "id">>) => {
       setDoc((prev) => {
@@ -1133,6 +1224,30 @@ export default function EditorPanel() {
     },
     [],
   );
+
+  const reorderBlocks = useCallback((colId: string, orderedIds: string[]) => {
+    setDoc((prev) => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        columns: prev.columns.map((column) => {
+          if (column.id !== colId) return column;
+
+          const blocksById = new Map(
+            column.blocks.map((block) => [block.id, block] as const),
+          );
+          return {
+            ...column,
+            blocks: orderedIds.flatMap((id) => {
+              const block = blocksById.get(id);
+              return block ? [block] : [];
+            }),
+          };
+        }),
+      };
+    });
+  }, []);
 
   const duplicateBlock = useCallback((colId: string, index: number) => {
     setDoc(
@@ -1532,43 +1647,23 @@ export default function EditorPanel() {
             </button>
           </div>
 
-          <div className={styles.colList}>
-            {columns.map((col) => (
-              <div
-                key={col.id}
-                className={`${styles.colTab} ${
-                  activeCol === col.id ? styles.colTabActive : ""
-                }`}
-                onClick={() => setActiveCol(col.id)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && setActiveCol(col.id)
-                }
-              >
-                <span className={styles.colNum}>{col.number}</span>
-                <span className={styles.colName}>
-                  {col.title || "Untitled"}
-                </span>
-                <span className={styles.colCount}>
-                  {col.blocks.length}
-                </span>
-                {columns.length > 1 && (
-                  <button
-                    type="button"
-                    className={styles.colRemove}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeColumn(col.id);
-                    }}
-                    title="Remove column"
-                  >
-                    <i className="ri-close-line" />
-                  </button>
-                )}
-              </div>
+          <Reorder.Group
+            as="div"
+            className={styles.colList}
+            values={columns.map((column) => column.id)}
+            onReorder={reorderColumns}
+          >
+            {columns.map((column) => (
+              <ColumnReorderItem
+                key={column.id}
+                column={column}
+                active={activeCol === column.id}
+                canRemove={columns.length > 1}
+                onSelect={() => setActiveCol(column.id)}
+                onRemove={() => removeColumn(column.id)}
+              />
             ))}
-          </div>
+          </Reorder.Group>
         </aside>
 
         <main className={styles.main}>
@@ -1602,7 +1697,15 @@ export default function EditorPanel() {
                 </button>
               </div>
 
-              <div className={styles.blockList}>
+              <Reorder.Group
+                as="div"
+                axis="y"
+                className={styles.blockList}
+                values={activeColumn.blocks.map((block) => block.id)}
+                onReorder={(orderedBlocks) =>
+                  reorderBlocks(activeCol, orderedBlocks)
+                }
+              >
                 {activeColumn.blocks.map((block, i) => (
                   <BlockEditor
                     key={block.id}
@@ -1619,7 +1722,7 @@ export default function EditorPanel() {
                     onMoveDown={() => moveBlock(activeCol, i, i + 1)}
                   />
                 ))}
-              </div>
+              </Reorder.Group>
             </>
           )}
         </main>

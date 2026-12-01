@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import styles from "./EditorPanel.module.css";
 import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
 
@@ -212,6 +212,7 @@ function BlockEditor({
   index,
   onChange,
   onRemove,
+  onDuplicate,
   onMoveUp,
   onMoveDown,
   isFirst,
@@ -221,6 +222,7 @@ function BlockEditor({
   index: number;
   onChange: (updated: Block) => void;
   onRemove: () => void;
+  onDuplicate: () => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
   isFirst: boolean;
@@ -256,8 +258,12 @@ function BlockEditor({
     [block, onChange],
   );
 
+  const incomplete = !block.title.trim() || !block.code.trim();
+
   return (
-    <div className={styles.blockEditor}>
+    <div
+      className={`${styles.blockEditor} ${incomplete ? styles.incomplete : ""}`}
+    >
       <div className={styles.blockHeader}>
         <button
           type="button"
@@ -282,6 +288,14 @@ function BlockEditor({
         />
 
         <div className={styles.blockActions}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={onDuplicate}
+            title="Duplicate block"
+          >
+            <i className="ri-file-copy-line" />
+          </button>
           <button
             type="button"
             className={styles.iconBtn}
@@ -750,6 +764,44 @@ export default function EditorPanel() {
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [saved, setSaved] = useState("");
+
+  const columns = doc?.columns ?? [];
+  const snapshot = useMemo(
+    () =>
+      doc
+        ? JSON.stringify({
+            name: doc.name,
+            languageInfo: doc.languageInfo,
+            columns: doc.columns.map((c) => ({
+              number: c.number,
+              title: c.title,
+              blocks: c.blocks.map(
+                ({ title, code, language, unique, explanation }) => ({
+                  title,
+                  code,
+                  language,
+                  unique,
+                  explanation,
+                }),
+              ),
+            })),
+          })
+        : "",
+    [doc],
+  );
+
+  useEffect(() => {
+    if (screen === "editor" && saved === "") setSaved(snapshot);
+  }, [screen, snapshot, saved]);
+
+  const dirty = screen === "editor" && saved !== "" && snapshot !== saved;
+
+  const missing = columns.reduce(
+    (n, c) =>
+      n + c.blocks.filter((b) => !b.title.trim() || !b.code.trim()).length,
+    0,
+  );
 
   const handleActionSelect = useCallback(
     (action: "create" | "update" | "delete") => {
@@ -767,6 +819,7 @@ export default function EditorPanel() {
 
   const handleNameContinue = useCallback((name: string) => {
     const firstCol = emptyColumn(1);
+    setSaved("");
     setDoc({
       name,
       columns: [firstCol],
@@ -779,6 +832,7 @@ export default function EditorPanel() {
   }, []);
 
   const handleBackToActions = useCallback(() => {
+    setSaved("");
     setScreen("actions");
     setDoc(null);
     setActiveCol("");
@@ -807,6 +861,7 @@ export default function EditorPanel() {
 
       const loaded = normalizeSyntaxDocument(data as Record<string, unknown>);
       loaded.id = syntax.id;
+      setSaved("");
       setDoc(loaded);
       setActiveCol(loaded.columns[0]?.id ?? "");
       setJsonPreview(false);
@@ -914,13 +969,13 @@ export default function EditorPanel() {
       const res = await fetch(
         doc.id ? `/api/syntax/${encodeURIComponent(doc.id)}` : "/api/syntax",
         {
-          method: doc.id ? "PATCH" : "POST",
+          method: doc.id ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
       );
 
-      const data = await res.json();
+      const data = await readResponseData(res);
 
       if (!res.ok) {
         setSaveStatus({
@@ -928,6 +983,10 @@ export default function EditorPanel() {
           message: data.error || (doc.id ? "Update failed" : "Save failed"),
         });
       } else {
+        if (!doc.id && typeof data.id === "string") {
+          setDoc((d) => d && { ...d, id: data.id });
+        }
+        setSaved(snapshot);
         setSaveStatus({
           type: "success",
           message: data.message || (doc.id ? "Document updated." : "Document saved."),
@@ -941,37 +1000,56 @@ export default function EditorPanel() {
     } finally {
       setSaving(false);
     }
-  }, [doc]);
+  }, [doc, snapshot]);
 
-  const columns = doc?.columns ?? [];
+  useEffect(() => {
+    if (screen !== "editor") return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, [screen, handleSave]);
+
+  useEffect(() => {
+    if (!dirty) return;
+
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", warn);
+
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   const addColumn = useCallback(() => {
-    setDoc((prev) => {
-      if (!prev) return prev;
-      const col = emptyColumn(prev.columns.length + 1);
-      setActiveCol(col.id);
-      return { ...prev, columns: [...prev.columns, col] };
-    });
-  }, []);
+    const col = emptyColumn(columns.length + 1);
+    setDoc((prev) => prev && { ...prev, columns: [...prev.columns, col] });
+    setActiveCol(col.id);
+  }, [columns.length]);
 
   const removeColumn = useCallback(
     (id: string) => {
-      setDoc((prev) => {
-        if (!prev) return prev;
-        const next = prev.columns.filter((c) => c.id !== id);
-        if (next.length === 0) {
-          const fresh = emptyColumn(1);
-          setActiveCol(fresh.id);
-          return { ...prev, columns: [fresh] };
-        }
-        if (activeCol === id) setActiveCol(next[0].id);
-        return {
-          ...prev,
-          columns: next.map((c, i) => ({ ...c, number: i + 1 })),
-        };
-      });
+      if (!doc) return;
+
+      const rest = doc.columns.filter((c) => c.id !== id);
+      const next = rest.length
+        ? rest.map((c, i) => ({ ...c, number: i + 1 }))
+        : [emptyColumn(1)];
+
+      setDoc({ ...doc, columns: next });
+
+      if (activeCol === id || !rest.length) setActiveCol(next[0].id);
     },
-    [activeCol],
+    [doc, activeCol],
   );
 
   const updateColumn = useCallback(
@@ -1055,6 +1133,38 @@ export default function EditorPanel() {
     },
     [],
   );
+
+  const duplicateBlock = useCallback((colId: string, index: number) => {
+    setDoc(
+      (prev) =>
+        prev && {
+          ...prev,
+          columns: prev.columns.map((c) => {
+            if (c.id !== colId) return c;
+
+            const src = c.blocks[index];
+            if (!src) return c;
+
+            const title = `${src.title} copy`;
+            const copy = {
+              ...src,
+              id: uid(),
+              title,
+              explanation: { ...src.explanation, blockTitle: title },
+            };
+
+            return {
+              ...c,
+              blocks: [
+                ...c.blocks.slice(0, index + 1),
+                copy,
+                ...c.blocks.slice(index + 1),
+              ],
+            };
+          }),
+        },
+    );
+  }, []);
 
   if (screen === "actions") {
     return (
@@ -1155,6 +1265,12 @@ export default function EditorPanel() {
               {doc!.id ? "Editing" : "Creating"}
             </span>
             <span className={styles.logoName}>{doc!.name}</span>
+            {dirty && <span className={styles.dirty} title="Unsaved changes" />}
+            {missing > 0 && (
+              <span className={styles.missing}>
+                {missing} block{missing === 1 ? "" : "s"} need love
+              </span>
+            )}
           </div>
         </div>
 
@@ -1494,6 +1610,7 @@ export default function EditorPanel() {
                     index={i}
                     isFirst={i === 0}
                     isLast={i === activeColumn.blocks.length - 1}
+                    onDuplicate={() => duplicateBlock(activeCol, i)}
                     onChange={(updated) =>
                       updateBlock(activeCol, block.id, updated)
                     }

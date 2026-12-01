@@ -1139,3 +1139,33 @@
     font-size: 22px;
   }
 }
+
+.panel button:focus-visible {
+  outline: 2px solid var(--column-block-bg);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--secondary);
+}
+
+.dirty {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #c62828;
+  box-shadow: 0 0 0 2px var(--column-block-bg);
+}
+
+.missing {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(198, 40, 40, 0.12);
+  color: #a91f1f;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.blockEditor.incomplete {
+  outline-color: rgba(198, 40, 40, 0.52);
+}

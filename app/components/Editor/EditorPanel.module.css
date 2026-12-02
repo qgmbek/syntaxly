@@ -153,6 +153,20 @@
   max-width: 420px;
 }
 
+.loginField {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.loginLabel {
+  font-family: var(--font-hand);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
 .nameIcon {
   font-size: 48px;
   color: var(--primary);
@@ -202,6 +216,10 @@
   color: rgba(0, 0, 0, 0.3);
   text-transform: none;
   font-size: 18px;
+}
+
+.passwordInput {
+  text-transform: none;
 }
 
 .nameSubmit {

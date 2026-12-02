@@ -3,6 +3,7 @@ import {
   databaseErrorResponse,
   getDatabase,
 } from "../../../lib/mongodb.js";
+import { hasAdminPermission } from "../../../lib/admin-auth.js";
 
 export const runtime = "nodejs";
 
@@ -71,6 +72,10 @@ export async function GET(_request, { params }) {
 }
 
 async function updateSyntaxDocument(request, { params }) {
+  if (!hasAdminPermission(request)) {
+    return Response.json({ error: "Admin authentication required" }, { status: 401 });
+  }
+
   const { id } = await params;
   const objectId = parseSyntaxId(id);
   if (!objectId) {
@@ -156,7 +161,11 @@ export async function PATCH(request, context) {
   return updateSyntaxDocument(request, context);
 }
 
-export async function DELETE(_request, { params }) {
+export async function DELETE(request, { params }) {
+  if (!hasAdminPermission(request)) {
+    return Response.json({ error: "Admin authentication required" }, { status: 401 });
+  }
+
   const { id } = await params;
   const objectId = parseSyntaxId(id);
   if (!objectId) {

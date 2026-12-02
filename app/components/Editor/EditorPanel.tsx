@@ -536,8 +536,10 @@ function BlockEditor({
 
 function ActionsScreen({
   onSelect,
+  onLogout,
 }: {
   onSelect: (action: "create" | "update" | "delete") => void;
+  onLogout: () => void;
 }) {
   return (
     <div className={styles.actionsScreen}>
@@ -547,6 +549,14 @@ function ActionsScreen({
         <p className={styles.actionsSubtitle}>
           Manage your syntax documents
         </p>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnGhost}`}
+          onClick={onLogout}
+        >
+          <i className="ri-logout-box-r-line" />
+          Sign out
+        </button>
       </div>
 
       <div className={styles.actionsGrid}>
@@ -592,6 +602,82 @@ function ActionsScreen({
           </div>
         </button>
       </div>
+    </div>
+  );
+}
+
+function AdminLoginScreen({
+  error,
+  loading,
+  onSubmit,
+}: {
+  error: string | null;
+  loading: boolean;
+  onSubmit: (name: string, password: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!loading && name.trim() && password) {
+      onSubmit(name.trim(), password);
+    }
+  };
+
+  return (
+    <div className={styles.nameScreen}>
+      <form className={styles.nameForm} onSubmit={handleSubmit}>
+        <div className={styles.nameIcon}>
+          <i className="ri-shield-keyhole-line" />
+        </div>
+        <h1 className={styles.nameHeading}>Admin login</h1>
+        <p className={styles.nameHint}>Sign in to edit syntax documents</p>
+
+        <div className={styles.loginField}>
+          <label className={styles.loginLabel} htmlFor="admin-name">
+            Name
+          </label>
+          <input
+            id="admin-name"
+            className={styles.nameInput}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Enter name"
+            autoComplete="username"
+            autoCapitalize="characters"
+            autoFocus
+            required
+          />
+        </div>
+
+        <div className={styles.loginField}>
+          <label className={styles.loginLabel} htmlFor="admin-password">
+            Password
+          </label>
+          <input
+            id="admin-password"
+            className={`${styles.nameInput} ${styles.passwordInput}`}
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Enter password"
+            autoComplete="current-password"
+            required
+          />
+        </div>
+
+        {error && <p className={styles.formError} role="alert">{error}</p>}
+
+        <button
+          type="submit"
+          className={`${styles.btn} ${styles.btnPrimary} ${styles.nameSubmit}`}
+          disabled={!name.trim() || !password || loading}
+        >
+          <i className={loading ? "ri-loader-4-line" : "ri-lock-unlock-line"} />
+          {loading ? "Signing in…" : "Unlock editor"}
+        </button>
+      </form>
     </div>
   );
 }
@@ -823,6 +909,9 @@ function DeleteSuccessScreen({
 
 export default function EditorPanel() {
   const [screen, setScreen] = useState<Screen>("actions");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [doc, setDoc] = useState<SyntaxDocument | null>(null);
   const [activeCol, setActiveCol] = useState<string>("");
   const [jsonPreview, setJsonPreview] = useState(false);
@@ -839,6 +928,42 @@ export default function EditorPanel() {
     message: string;
   } | null>(null);
   const [saved, setSaved] = useState("");
+
+  const handleAdminLogin = useCallback(async (name: string, password: string) => {
+    setLoginLoading(true);
+    setLoginError(null);
+
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, password }),
+      });
+      const data = await readResponseData(response);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not sign in.");
+      }
+
+      setIsAuthenticated(true);
+      setScreen("actions");
+    } catch (error) {
+      setLoginError(
+        error instanceof Error ? error.message : "Could not sign in.",
+      );
+    } finally {
+      setLoginLoading(false);
+    }
+  }, []);
+
+  const handleAdminLogout = useCallback(async () => {
+    await fetch("/api/admin/login", { method: "DELETE" }).catch(() => undefined);
+    setIsAuthenticated(false);
+    setScreen("actions");
+    setDoc(null);
+    setSaved("");
+    setLoginError(null);
+  }, []);
 
   const columns = doc?.columns ?? [];
   const snapshot = useMemo(
@@ -982,6 +1107,11 @@ export default function EditorPanel() {
       );
       const data = await readResponseData(response);
 
+      if (response.status === 401) {
+        setLoginError("Your session expired. Please sign in again.");
+        setIsAuthenticated(false);
+      }
+
       if (!response.ok) {
         throw new Error(data.error || "Could not delete that document.");
       }
@@ -1050,6 +1180,11 @@ export default function EditorPanel() {
       );
 
       const data = await readResponseData(res);
+
+      if (res.status === 401) {
+        setLoginError("Your session expired. Please sign in again.");
+        setIsAuthenticated(false);
+      }
 
       if (!res.ok) {
         setSaveStatus({
@@ -1281,10 +1416,25 @@ export default function EditorPanel() {
     );
   }, []);
 
+  if (!isAuthenticated) {
+    return (
+      <div className={styles.panel}>
+        <AdminLoginScreen
+          error={loginError}
+          loading={loginLoading}
+          onSubmit={handleAdminLogin}
+        />
+      </div>
+    );
+  }
+
   if (screen === "actions") {
     return (
       <div className={styles.panel}>
-        <ActionsScreen onSelect={handleActionSelect} />
+        <ActionsScreen
+          onSelect={handleActionSelect}
+          onLogout={handleAdminLogout}
+        />
       </div>
     );
   }

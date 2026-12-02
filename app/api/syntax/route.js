@@ -2,6 +2,7 @@ import {
   databaseErrorResponse,
   getDatabase,
 } from "../../lib/mongodb.js";
+import { hasAdminPermission } from "../../lib/admin-auth.js";
 
 export const runtime = "nodejs";
 
@@ -104,6 +105,10 @@ function isLanguageInfo(value) {
 }
 
 export async function POST(request) {
+  if (!hasAdminPermission(request)) {
+    return Response.json({ error: "Admin authentication required" }, { status: 401 });
+  }
+
   let payload;
   try {
     payload = await request.json();

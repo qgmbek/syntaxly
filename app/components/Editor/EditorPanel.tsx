@@ -271,21 +271,11 @@ function BlockEditor({
   index,
   onChange,
   onRemove,
-  onDuplicate,
-  onMoveUp,
-  onMoveDown,
-  isFirst,
-  isLast,
 }: {
   block: Block;
   index: number;
   onChange: (updated: Block) => void;
   onRemove: () => void;
-  onDuplicate: () => void;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  isFirst: boolean;
-  isLast: boolean;
 }) {
   const [expanded, setExpanded] = useState(true);
   const dragControls = useDragControls();
@@ -362,32 +352,6 @@ function BlockEditor({
         />
 
         <div className={styles.blockActions}>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={onDuplicate}
-            title="Duplicate block"
-          >
-            <i className="ri-file-copy-line" />
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            disabled={isFirst}
-            onClick={onMoveUp}
-            title="Move up"
-          >
-            <i className="ri-arrow-up-s-line" />
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            disabled={isLast}
-            onClick={onMoveDown}
-            title="Move down"
-          >
-            <i className="ri-arrow-down-s-line" />
-          </button>
           <button
             type="button"
             className={`${styles.iconBtn} ${styles.removeBtn}`}
@@ -1341,25 +1305,6 @@ export default function EditorPanel() {
     [],
   );
 
-  const moveBlock = useCallback(
-    (colId: string, fromIdx: number, toIdx: number) => {
-      setDoc((prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          columns: prev.columns.map((c) => {
-            if (c.id !== colId) return c;
-            const blocks = [...c.blocks];
-            const [moved] = blocks.splice(fromIdx, 1);
-            blocks.splice(toIdx, 0, moved);
-            return { ...c, blocks };
-          }),
-        };
-      });
-    },
-    [],
-  );
-
   const reorderBlocks = useCallback((colId: string, orderedIds: string[]) => {
     setDoc((prev) => {
       if (!prev) return prev;
@@ -1382,38 +1327,6 @@ export default function EditorPanel() {
         }),
       };
     });
-  }, []);
-
-  const duplicateBlock = useCallback((colId: string, index: number) => {
-    setDoc(
-      (prev) =>
-        prev && {
-          ...prev,
-          columns: prev.columns.map((c) => {
-            if (c.id !== colId) return c;
-
-            const src = c.blocks[index];
-            if (!src) return c;
-
-            const title = `${src.title} copy`;
-            const copy = {
-              ...src,
-              id: uid(),
-              title,
-              explanation: { ...src.explanation, blockTitle: title },
-            };
-
-            return {
-              ...c,
-              blocks: [
-                ...c.blocks.slice(0, index + 1),
-                copy,
-                ...c.blocks.slice(index + 1),
-              ],
-            };
-          }),
-        },
-    );
   }, []);
 
   if (!isAuthenticated) {
@@ -1861,15 +1774,10 @@ export default function EditorPanel() {
                     key={block.id}
                     block={block}
                     index={i}
-                    isFirst={i === 0}
-                    isLast={i === activeColumn.blocks.length - 1}
-                    onDuplicate={() => duplicateBlock(activeCol, i)}
                     onChange={(updated) =>
                       updateBlock(activeCol, block.id, updated)
                     }
                     onRemove={() => removeBlock(activeCol, block.id)}
-                    onMoveUp={() => moveBlock(activeCol, i, i - 1)}
-                    onMoveDown={() => moveBlock(activeCol, i, i + 1)}
                   />
                 ))}
               </Reorder.Group>

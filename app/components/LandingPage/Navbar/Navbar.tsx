@@ -402,7 +402,7 @@ export default function Navbar() {
               >
                 <span>{item.title}</span>
                 <span className={styles.mobileArrow} aria-hidden="true">
-                  ↗
+                  <i className="ri-arrow-right-up-line" />
                 </span>
               </Link>
             ))}

@@ -1,6 +1,8 @@
 .column {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
+  display: flex;
+  flex-direction: column;
   height: 100vh;
   width: 24vw;
   flex-shrink: 0;
@@ -14,9 +16,12 @@
 
 .meta {
   position: relative;
+  flex: 0 0 12%;
   height: 12%;
+  min-height: 0;
   width: 100%;
-  padding: 10px 10px 10px 20px;
+  padding: 4px 10px 4px 14px;
+  overflow: hidden;
   background-color: var(--primary);
   border-right: 1px solid rgba(0, 0, 0, 0.11);
   font-family: var(--font-sansation), sans-serif;
@@ -24,17 +29,26 @@
 }
 
 .number {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  z-index: 1;
   font-family: var(--font-hand);
-  font-size: 30px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
+  opacity: 0.7;
+  pointer-events: none;
   animation: kTextIn 0.6s var(--ease) calc(var(--c, 0) * 70ms + 200ms) backwards;
 }
 
 .title {
-  margin-top: 2px;
+  margin-top: 14px;
+  padding-right: 44px;
   font-size: 26px;
+  line-height: 1.05;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
   animation: kTitleIn 0.8s var(--ease) calc(var(--c, 0) * 70ms + 150ms)
     backwards;
 }
@@ -43,18 +57,22 @@
   position: absolute;
   bottom: 8px;
   right: 10px;
+  z-index: 1;
   font-family: var(--font-hand);
-  font-size: 18px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  opacity: 0.75;
+  opacity: 0.65;
+  pointer-events: none;
   user-select: none;
   animation: kTextIn 0.7s var(--ease) calc(var(--c, 0) * 70ms + 350ms) backwards;
 }
 
 .main {
-  height: 88%;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
   width: 100%;
   padding: 10px;
   background-color: var(--column-bg);
@@ -123,7 +141,9 @@
 }
 
 .column.compact .meta {
-  height: 100%;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -132,8 +152,15 @@
 }
 
 .column.compact .number {
+  position: static;
   font-size: 26px;
   font-weight: 700;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.column.compact .blockCount {
+  display: none;
 }
 
 .column.compact .title {
@@ -143,11 +170,14 @@
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 2px;
+  line-height: 1;
   margin-top: 120px;
+  padding-right: 0;
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  overflow-wrap: normal;
   max-height: 160px;
 }
 
@@ -298,26 +328,26 @@
   }
 
   .meta {
-    flex: 0 0 auto;
-    height: auto;
-    min-height: 60px;
-    padding: 8px 44px 8px 14px;
+    flex: 0 0 72px;
+    height: 72px;
+    min-height: 0;
+    padding: 4px 36px 4px 12px;
   }
 
   .number {
-    font-size: 24px;
+    font-size: 12px;
   }
 
   .title {
-    margin-top: 0;
+    margin-top: 14px;
     font-size: 20px;
-    line-height: 1.15;
+    line-height: 1.1;
   }
 
   .blockCount {
     bottom: 5px;
     right: 8px;
-    font-size: 15px;
+    font-size: 11px;
   }
 
   .headDoodle {

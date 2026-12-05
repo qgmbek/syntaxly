@@ -582,8 +582,10 @@
   }
 
   .mobileArrow {
+    display: inline-flex;
     color: rgba(23, 23, 23, 0.55);
-    font-size: 16px;
+    font-size: 18px;
+    line-height: 1;
   }
 
   .mobileFooter {

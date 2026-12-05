@@ -1,4 +1,6 @@
-import type { CSSProperties, SVGProps } from "react";
+"use client";
+
+import { useLayoutEffect, useRef, type CSSProperties, type SVGProps } from "react";
 import { Arrow } from "./HandDrawn";
 import styles from "./HandwrittenText.module.css";
 
@@ -11,8 +13,8 @@ const GLYPHS: Record<string, string> = {
   f: "M3 29 L8 8 Q11 0 15 6 M2 14 L13 13",
   g: "M11 13 C3 8 0 24 7 22 L12 12 L8 28 Q3 34 0 28",
   h: "M7 4 L2 23 Q7 10 12 13 Q14 15 10 22 L15 21",
-  i: "M6 12 L3 21 Q3 24 8 21 M7 6 L7.2 6.2",
-  j: "M9 12 L5 28 Q2 33 0 28 M10 6 L10.2 6.2",
+  i: "M6 12 L3 21 Q3 24 8 21 M5.6 6.2 L8.4 6.2",
+  j: "M9 12 L5 28 Q2 33 0 28 M8.6 6.2 L11.4 6.2",
   k: "M7 4 L2 23 M13 11 L4 18 L12 23",
   l: "M3 19 Q12 3 8 3 Q4 3 2 20 Q2 25 8 21",
   m: "M4 12 L2 22 Q6 9 10 13 L8 22 Q12 9 16 13 L14 22 L18 21",
@@ -56,7 +58,7 @@ const GLYPHS: Record<string, string> = {
   Z: "M5 5 L21 3 L1 24 L17 23",
   Q: "M12 4 C0 1 -3 28 11 23 C22 18 23 1 12 4 M11 18 L20 27",
   ",": "M5 23 L3 27",
-  ".": "M4 22 L4.2 22.2",
+  ".": "M3.4 21.6 L5.4 23.4",
 };
 
 const advance = (letter: string) => {
@@ -77,6 +79,63 @@ export function HandwrittenArrow({
       className={`${styles.arrow} ${className}`}
       style={{ ...style, "--arrow-start": `${delay}ms` } as CSSProperties}
     />
+  );
+}
+
+function DrawnWord({
+  word,
+  delay,
+  step,
+  offset,
+}: {
+  word: string;
+  delay: number;
+  step: number;
+  offset: number;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const letters = Array.from(word);
+  const width = letters.reduce((sum, letter) => sum + advance(letter), 4);
+
+  useLayoutEffect(() => {
+    const paths = ref.current?.querySelectorAll("path");
+    if (!paths) return;
+
+    paths.forEach((path) => {
+      const len = path.getTotalLength();
+      if (len <= 0) return;
+      path.style.strokeDasharray = `${len}`;
+      path.style.strokeDashoffset = `${len}`;
+    });
+  }, [word]);
+
+  return (
+    <svg
+      ref={ref}
+      className={styles.word}
+      viewBox={`0 0 ${width} 34`}
+      style={{ width: `${width / 30}em` }}
+      overflow="visible"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+    >
+      {letters.map((letter, i) => (
+        <path
+          key={i}
+          d={GLYPHS[letter]}
+          transform={`translate(${letters.slice(0, i).reduce((sum, ch) => sum + advance(ch), 0)} 0)`}
+          data-draw=""
+          style={{
+            "--draw-delay": `${delay + (offset + i) * step}ms`,
+            "--draw-dur": `${step * 1.15}ms`,
+          } as CSSProperties}
+        />
+      ))}
+    </svg>
   );
 }
 
@@ -101,36 +160,10 @@ export default function HandwrittenText({
       {words.map((word, wordIndex) => {
         const offset =
           words.slice(0, wordIndex).join(" ").length + (wordIndex ? 1 : 0);
-        const letters = Array.from(word);
-        const width = letters.reduce((sum, letter) => sum + advance(letter), 4);
         return (
           <span key={wordIndex} aria-hidden="true">
             {wordIndex > 0 && " "}
-            <svg
-              className={styles.word}
-              viewBox={`0 0 ${width} 34`}
-              style={{ width: `${width / 30}em` }}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              focusable="false"
-            >
-              {letters.map((letter, i) => (
-                <path
-                  key={i}
-                  d={GLYPHS[letter]}
-                  transform={`translate(${letters.slice(0, i).reduce((sum, ch) => sum + advance(ch), 0)} 0)`}
-                  pathLength={1}
-                  data-draw=""
-                  style={{
-                    "--draw-delay": `${delay + (offset + i) * step}ms`,
-                    "--draw-dur": `${step * 1.15}ms`,
-                  } as CSSProperties}
-                />
-              ))}
-            </svg>
+            <DrawnWord word={word} delay={delay} step={step} offset={offset} />
           </span>
         );
       })}

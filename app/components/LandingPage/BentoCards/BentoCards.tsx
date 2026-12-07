@@ -76,13 +76,18 @@ export default function BentoCards() {
     if (!el) return;
 
     let frame = 0;
+    let lastP = "";
 
     const update = () => {
       frame = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      el.style.setProperty("--p", p.toFixed(4));
+      const nextP = p.toFixed(4);
+      if (nextP !== lastP) {
+        lastP = nextP;
+        el.style.setProperty("--p", nextP);
+      }
     };
 
     const onScroll = () => {
@@ -91,7 +96,7 @@ export default function BentoCards() {
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", onScroll);

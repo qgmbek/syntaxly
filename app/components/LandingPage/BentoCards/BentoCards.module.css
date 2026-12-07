@@ -89,10 +89,10 @@
 @keyframes kFade {
   from {
     opacity: 0;
-    filter: blur(8px);
-    transform: translate(
+    transform: translate3d(
       calc(var(--vx) * var(--dist)),
-      calc(var(--vy) * var(--dist))
+      calc(var(--vy) * var(--dist)),
+      0
     );
   }
 }
@@ -101,9 +101,10 @@
   from {
     opacity: 0;
     clip-path: var(--clip);
-    transform: translate(
+    transform: translate3d(
       calc(var(--vx) * var(--dist)),
-      calc(var(--vy) * var(--dist))
+      calc(var(--vy) * var(--dist)),
+      0
     );
   }
   to {
@@ -115,9 +116,10 @@
 @keyframes kSlide {
   from {
     opacity: 0;
-    transform: translate(
+    transform: translate3d(
       calc(var(--vx) * var(--dist)),
-      calc(var(--vy) * var(--dist))
+      calc(var(--vy) * var(--dist)),
+      0
     );
   }
   35% {
@@ -128,15 +130,15 @@
 .bgOrbOne {
   position: absolute;
   border-radius: 999px;
-  filter: blur(90px);
   pointer-events: none;
   z-index: 0;
-}
-
-.bgOrbOne {
-  width: 800px;
-  height: 800px;
-  background: rgba(0, 255, 208, 0.05);
+  width: 820px;
+  height: 820px;
+  background: radial-gradient(
+    circle,
+    rgba(0, 255, 208, 0.08) 0%,
+    transparent 68%
+  );
   top: -120px;
   left: -120px;
   animation: gradientMove 14s ease-in-out infinite;
@@ -296,7 +298,6 @@
   --ry: 0;
   position: relative;
   background: var(--paper-2);
-  backdrop-filter: blur(20px);
   border-radius: 28px;
   border: 1px solid rgba(23, 23, 23, 0.12);
   box-shadow: 0 18px 40px -26px rgba(23, 23, 23, 0.3);
@@ -468,15 +469,16 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -16px;
-  height: 16px;
+  top: 0;
+  height: 24px;
   background: linear-gradient(transparent, rgba(15, 23, 42, 0.07), transparent);
+  transform: translate3d(0, -100%, 0);
   animation: kScan 3.2s linear infinite;
 }
 
 @keyframes kScan {
   to {
-    top: 100%;
+    transform: translate3d(0, 420%, 0);
   }
 }
 

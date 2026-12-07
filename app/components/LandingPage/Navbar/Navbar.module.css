@@ -27,16 +27,16 @@
   z-index: 80;
   width: 100%;
   height: 100vh;
-  background: rgba(251, 248, 242, 0.5);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(251, 248, 242, 0.58);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 400ms ease;
+  transition: opacity 320ms ease;
 }
 
 .scrimOn {
   opacity: 1;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .navbar {
@@ -277,30 +277,24 @@
   border-top: 1px solid rgba(23, 23, 23, 0.08);
   border-bottom: 1px solid rgba(23, 23, 23, 0.14);
   background: rgba(255, 254, 251, 0.97);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  clip-path: inset(0 0 100% 0);
-  transform: translateY(-5px);
+  transform: translate3d(0, -8px, 0);
   transition:
-    clip-path 420ms var(--nav-ease),
     opacity 220ms ease,
-    transform 420ms var(--nav-ease),
-    visibility 0s linear 430ms;
+    transform 360ms var(--nav-ease),
+    visibility 0s linear 370ms;
 }
 
 .menuOpen {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  clip-path: inset(0 0 0 0);
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
   transition:
-    clip-path 420ms var(--nav-ease),
-    opacity 260ms ease,
-    transform 420ms var(--nav-ease),
+    opacity 240ms ease,
+    transform 360ms var(--nav-ease),
     visibility 0s;
 }
 
@@ -512,26 +506,22 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(-6px);
+    transform: translate3d(0, -8px, 0);
     transition:
-      clip-path 400ms var(--nav-ease),
       opacity 200ms ease,
-      transform 400ms var(--nav-ease),
-      visibility 0s linear 410ms;
+      transform 360ms var(--nav-ease),
+      visibility 0s linear 370ms;
   }
 
   .mobileOpen {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    clip-path: inset(0 0 0 0);
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
 
     transition:
-      clip-path 400ms var(--nav-ease),
       opacity 220ms ease,
-      transform 400ms var(--nav-ease),
+      transform 360ms var(--nav-ease),
       visibility 0s;
   }
 

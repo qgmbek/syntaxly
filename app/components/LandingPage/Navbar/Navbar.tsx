@@ -159,16 +159,26 @@ export default function Navbar() {
 
     let frame = 0;
     let lastY = window.scrollY;
+    let maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    let lastProg = "";
+
+    const measure = () => {
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    };
 
     const update = () => {
       frame = 0;
       const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const nextProg =
+        maxScroll > 0
+          ? Math.min(1, Math.max(0, y / maxScroll)).toFixed(4)
+          : "0";
 
-      wrap.style.setProperty(
-        "--prog",
-        max > 0 ? Math.min(1, Math.max(0, y / max)).toFixed(4) : "0",
-      );
+      if (nextProg !== lastProg) {
+        lastProg = nextProg;
+        wrap.style.setProperty("--prog", nextProg);
+      }
 
       setScrolled(y > 24);
 
@@ -182,11 +192,17 @@ export default function Navbar() {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.documentElement);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);

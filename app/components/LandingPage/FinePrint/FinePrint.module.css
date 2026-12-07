@@ -23,11 +23,14 @@
 
 .orb {
   position: absolute;
-  width: 800px;
-  height: 800px;
+  width: 820px;
+  height: 820px;
   border-radius: 999px;
-  filter: blur(90px);
-  background: rgba(0, 255, 208, 0.05);
+  background: radial-gradient(
+    circle,
+    rgba(0, 255, 208, 0.08) 0%,
+    transparent 68%
+  );
   top: -200px;
   right: -240px;
   pointer-events: none;
@@ -651,7 +654,6 @@
 @keyframes kFade {
   from {
     opacity: 0;
-    filter: blur(8px);
     transform: translate3d(-12px, 0, 0);
   }
 }

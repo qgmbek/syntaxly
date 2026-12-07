@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type SVGProps } from "react";
+import { type CSSProperties, type SVGProps } from "react";
 import { Arrow } from "./HandDrawn";
 import styles from "./HandwrittenText.module.css";
 
@@ -93,25 +93,11 @@ function DrawnWord({
   step: number;
   offset: number;
 }) {
-  const ref = useRef<SVGSVGElement>(null);
   const letters = Array.from(word);
   const width = letters.reduce((sum, letter) => sum + advance(letter), 4);
 
-  useLayoutEffect(() => {
-    const paths = ref.current?.querySelectorAll("path");
-    if (!paths) return;
-
-    paths.forEach((path) => {
-      const len = path.getTotalLength();
-      if (len <= 0) return;
-      path.style.strokeDasharray = `${len}`;
-      path.style.strokeDashoffset = `${len}`;
-    });
-  }, [word]);
-
   return (
     <svg
-      ref={ref}
       className={styles.word}
       viewBox={`0 0 ${width} 34`}
       style={{ width: `${width / 30}em` }}
@@ -127,6 +113,7 @@ function DrawnWord({
         <path
           key={i}
           d={GLYPHS[letter]}
+          pathLength={1}
           transform={`translate(${letters.slice(0, i).reduce((sum, ch) => sum + advance(ch), 0)} 0)`}
           data-draw=""
           style={{

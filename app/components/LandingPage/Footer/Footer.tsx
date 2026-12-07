@@ -119,17 +119,24 @@ export default function Footer() {
     if (!node) return;
 
     let frame = 0;
+    let docHeight = document.documentElement.scrollHeight;
+    let viewHeight = window.innerHeight;
+    let footerHeight = node.offsetHeight;
+
+    const measure = () => {
+      docHeight = document.documentElement.scrollHeight;
+      viewHeight = window.innerHeight;
+      footerHeight = node.offsetHeight;
+      if (!frame) frame = requestAnimationFrame(update);
+    };
 
     const update = () => {
       frame = 0;
-      const remaining =
-        document.documentElement.scrollHeight -
-        (window.scrollY + window.innerHeight);
-      const height = node.offsetHeight;
+      const remaining = docHeight - (window.scrollY + viewHeight);
 
       setShown((current) => {
-        if (!current && remaining < height * 0.5) return true;
-        if (current && remaining > height * 0.9) return false;
+        if (!current && remaining < footerHeight * 0.5) return true;
+        if (current && remaining > footerHeight * 0.9) return false;
         return current;
       });
     };
@@ -138,14 +145,19 @@ export default function Footer() {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.documentElement);
+    resizeObserver.observe(node);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure, { passive: true });
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 

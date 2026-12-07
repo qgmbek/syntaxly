@@ -387,13 +387,11 @@
 @keyframes footerLinkEnter {
   from {
     opacity: 0;
-    clip-path: inset(-10% 100% -10% -10%);
-    transform: translate3d(-14px, 0, 0);
+    transform: translate3d(-12px, 0, 0);
   }
 
   to {
     opacity: 1;
-    clip-path: inset(-10% -10% -10% -10%);
     transform: translate3d(0, 0, 0);
   }
 }

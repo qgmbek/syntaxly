@@ -15,7 +15,6 @@ import { Eye, MeltingClock } from "@/app/ui/HandDrawn";
 import styles from "./HeroBackground.module.css";
 
 const CELL_SIZE = 80;
-const MAGNET_REACH = 90;
 
 interface Cell {
   top: number;
@@ -28,7 +27,6 @@ interface Cell {
 
 interface HeroBackgroundProps {
   containerRef: RefObject<HTMLElement | null>;
-  buttonRef: RefObject<HTMLAnchorElement | null>;
   mounted: boolean;
 }
 
@@ -45,7 +43,6 @@ const sampleDistinct = <T,>(arr: T[], count: number): T[] => {
 
 export default function HeroBackground({
   containerRef,
-  buttonRef,
   mounted,
 }: HeroBackgroundProps) {
   const [dimensions, setDimensions] = useState({
@@ -75,7 +72,11 @@ export default function HeroBackground({
 
     updateDimensions();
 
-    const observer = new ResizeObserver(updateDimensions);
+    const observer = new ResizeObserver(() => {
+      updateDimensions();
+      lastHoverCellRef.current = null;
+      setHighlightOpacities([]);
+    });
     observer.observe(container);
 
     return () => observer.disconnect();
@@ -174,35 +175,10 @@ export default function HeroBackground({
     const clearHighlights = () => {
       lastHoverCellRef.current = null;
       setHighlightOpacities(new Array(rows * cols).fill(0));
-
-      if (buttonRef.current) {
-        buttonRef.current.style.translate = "";
-      }
     };
 
     const handleMouseMove = (event: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      const button = buttonRef.current;
-
-      if (button) {
-        const b = button.getBoundingClientRect();
-
-        const ex = Math.max(b.left - event.clientX, 0, event.clientX - b.right);
-
-        const ey = Math.max(b.top - event.clientY, 0, event.clientY - b.bottom);
-
-        if (Math.hypot(ex, ey) < MAGNET_REACH) {
-          const dx = event.clientX - (b.left + b.width / 2);
-          const dy = event.clientY - (b.top + b.height / 2);
-
-          const x = Math.max(-12, Math.min(12, dx * 0.22));
-          const y = Math.max(-8, Math.min(8, dy * 0.3));
-
-          button.style.translate = `${x}px ${y}px`;
-        } else {
-          button.style.translate = "";
-        }
-      }
 
       const col = Math.floor((event.clientX - rect.left) / size);
       const row = Math.floor((event.clientY - rect.top) / size);
@@ -232,19 +208,7 @@ export default function HeroBackground({
     dimensions.cell,
     generateRandomHighlights,
     containerRef,
-    buttonRef,
   ]);
-
-  useEffect(() => {
-    const size = dimensions.cell;
-    const cols = Math.ceil(dimensions.width / size) + 1;
-    const rows = Math.ceil(dimensions.height / size) + 1;
-
-    if (dimensions.width && dimensions.height) {
-      setHighlightOpacities(new Array(rows * cols).fill(0));
-      lastHoverCellRef.current = null;
-    }
-  }, [dimensions.width, dimensions.height, dimensions.cell]);
 
   const gridCols = Math.ceil(dimensions.width / dimensions.cell) + 1;
   const gridRows = Math.ceil(dimensions.height / dimensions.cell) + 1;
@@ -279,6 +243,7 @@ export default function HeroBackground({
             <div
               key={`${cell.row}-${cell.col}`}
               className={styles.overlayCell}
+              data-active={opacity > 0 ? "" : undefined}
               style={cellStyle}
             />
           );

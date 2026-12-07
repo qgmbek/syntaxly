@@ -153,7 +153,7 @@ export default function SyntaxCard({ mounted = true }: SyntaxCardProps) {
     };
 
     setTyped(0);
-    timer = setTimeout(type, index === 0 ? 2000 : 500);
+    timer = setTimeout(type, index === 0 ? 1050 : 500);
 
     return () => clearTimeout(timer);
   }, [index, total]);

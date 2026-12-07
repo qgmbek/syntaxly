@@ -5,8 +5,7 @@ import Link from "next/link";
 
 import SyntaxCard from "./SyntaxCard/SyntaxCard";
 import HeroBackground from "./HeroBackground/HeroBackground";
-import { Arrow, Eye, MeltingClock } from "@/app/ui/HandDrawn";
-import PerLetterBlur from "@/app/animations/PerLetterBlur";
+import { Arrow } from "@/app/ui/HandDrawn";
 import { TONES } from "@/app/utils/contants";
 
 import styles from "./Hero.module.css";
@@ -98,7 +97,10 @@ export default function Hero() {
     const container = containerRef.current;
     if (!container) return;
 
-    const handleScroll = () => {
+    let rafId = 0;
+
+    const updateScroll = () => {
+      rafId = 0;
       const rect = container.getBoundingClientRect();
       const progress = Math.max(
         0,
@@ -109,11 +111,19 @@ export default function Hero() {
       container.style.setProperty("--e", String(Math.min(1, progress * 1.8)));
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(updateScroll);
+    };
+
+    updateScroll();
 
     window.addEventListener("scroll", handleScroll, { passive: true });
 
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -173,13 +183,7 @@ export default function Hero() {
       className={`${styles.container} ${mounted ? styles.mounted : ""}`}
       {...(mounted ? { "data-in": "" } : {})}
     >
-      <HeroBackground
-        containerRef={containerRef}
-        buttonRef={buttonRef}
-        mounted={mounted}
-      />
-      <Eye className={`${styles.decor} ${styles.decorEye}`} />
-      <MeltingClock className={`${styles.decor} ${styles.decorClock}`} />
+      <HeroBackground containerRef={containerRef} mounted={mounted} />
 
       <div className={styles.content}>
         <h1
@@ -219,13 +223,11 @@ export default function Hero() {
           </span>
         </h1>
 
-        <div className={styles.subtitle}>
-          <PerLetterBlur>
-            Browse every syntax at a glance, organized into blocks by topic.
-            Click any one to see a quick refresher: definition, usage, example,
-            and tips.
-          </PerLetterBlur>
-        </div>
+        <p className={styles.subtitle}>
+          Browse every syntax at a glance, organized into blocks by topic. Click
+          any one to see a quick refresher: definition, usage, example, and
+          tips.
+        </p>
 
         <div className={styles.buttonContainer}>
           <Link
@@ -266,8 +268,8 @@ export default function Hero() {
                 data-draw=""
                 style={
                   {
-                    "--draw-delay": `${2400 + i * 150}ms`,
-                    "--draw-dur": "180ms",
+                    "--draw-delay": `${850 + i * 55}ms`,
+                    "--draw-dur": "160ms",
                   } as React.CSSProperties
                 }
               />

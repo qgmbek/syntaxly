@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { memo, useEffect, useState, type CSSProperties } from "react";
 import styles from "./ExplanationColumn.module.css";
 import {
   Smiley,
@@ -98,7 +98,7 @@ function difficultyColor(level: string): string {
 
 const at = (n: number) => ({ "--s": n }) as CSSProperties;
 
-export default function ExplanationColumn({
+function ExplanationColumn({
   data,
   onClose,
 }: ExplanationColumnProps) {
@@ -246,3 +246,5 @@ export default function ExplanationColumn({
     </div>
   );
 }
+
+export default memo(ExplanationColumn);

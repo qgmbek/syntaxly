@@ -250,8 +250,7 @@
 .scrollArrow {
   width: 56px;
   height: 26px;
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6))
-    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.38));
 }
 
 .scrollArrowFlip {

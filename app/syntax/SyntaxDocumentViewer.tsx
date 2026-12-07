@@ -29,14 +29,6 @@ import type { ColumnData } from "./data";
 import { Arrow } from "../ui/HandDrawn";
 
 
-interface Block {
-  title: string;
-  code: string;
-  language?: string;
-  unique?: boolean;
-  explanation: ExplanationData;
-}
-
 interface Selected {
   columnIndex: number;
   blockIndex: number;
@@ -380,47 +372,64 @@ export default function SyntaxDocumentViewer({
     });
   }
 
-  function handleBlockClick(
-    columnIndex: number,
-    block: Block,
-    blockIndex: number,
-  ) {
-    if (compact) {
-      setCompact(false);
-      setSelected({
-        columnIndex,
-        blockIndex: 0,
-        explanation: block.explanation,
-      });
-      return;
-    }
-    if (
-      selected?.columnIndex === columnIndex &&
-      selected?.blockIndex === blockIndex
-    ) {
-      setSelected(null);
-      return;
-    }
-    setSelected({ columnIndex, blockIndex, explanation: block.explanation });
-  }
+  const handleBlockSelect = useCallback(
+    (columnIndex: number, blockIndex: number) => {
+      const block = COLUMNS[columnIndex]?.blocks[blockIndex];
+      if (!block) return;
 
-  function handleMinimapSelect(colIndex: number, blockIndex: number) {
-    if (isMobile) setDockOpen(false);
-    if (compact) setCompact(false);
-    const block = COLUMNS[colIndex].blocks[blockIndex];
-    if (
-      selected?.columnIndex === colIndex &&
-      selected?.blockIndex === blockIndex
-    ) {
-      setSelected(null);
-      return;
-    }
-    setSelected({
-      columnIndex: colIndex,
-      blockIndex,
-      explanation: block.explanation,
-    });
-  }
+      if (compact) {
+        setCompact(false);
+        setSelected({
+          columnIndex,
+          blockIndex: 0,
+          explanation: block.explanation,
+        });
+        return;
+      }
+
+      setSelected((prev) => {
+        if (
+          prev?.columnIndex === columnIndex &&
+          prev?.blockIndex === blockIndex
+        ) {
+          return null;
+        }
+        return {
+          columnIndex,
+          blockIndex,
+          explanation: block.explanation,
+        };
+      });
+    },
+    [COLUMNS, compact],
+  );
+
+  const handleMinimapSelect = useCallback(
+    (colIndex: number, blockIndex: number) => {
+      if (isMobile) setDockOpen(false);
+      if (compact) setCompact(false);
+      const block = COLUMNS[colIndex]?.blocks[blockIndex];
+      if (!block) return;
+
+      setSelected((prev) => {
+        if (
+          prev?.columnIndex === colIndex &&
+          prev?.blockIndex === blockIndex
+        ) {
+          return null;
+        }
+        return {
+          columnIndex: colIndex,
+          blockIndex,
+          explanation: block.explanation,
+        };
+      });
+    },
+    [COLUMNS, compact, isMobile],
+  );
+
+  const closeSelection = useCallback(() => setSelected(null), []);
+  const closeLanguageInfo = useCallback(() => setLanguageInfoOpen(false), []);
 
   const showSidebarTip = (
     e: React.MouseEvent<HTMLButtonElement> | React.FocusEvent<HTMLButtonElement>,
@@ -622,9 +631,7 @@ export default function SyntaxDocumentViewer({
               activeBlockIndex={
                 selected?.columnIndex === colIndex ? selected.blockIndex : null
               }
-              onBlockClick={(block, blockIndex) =>
-                handleBlockClick(colIndex, block as Block, blockIndex)
-              }
+              onBlockSelect={handleBlockSelect}
               compact={compact}
               columnIndex={colIndex}
             />
@@ -635,7 +642,7 @@ export default function SyntaxDocumentViewer({
                     ? selected.explanation
                     : null
                 }
-                onClose={() => setSelected(null)}
+                onClose={closeSelection}
               />
             )}
           </div>
@@ -655,7 +662,7 @@ export default function SyntaxDocumentViewer({
       >
         <LanguageInfoColumn
           data={languageInfoOpen ? languageInfo : null}
-          onClose={() => setLanguageInfoOpen(false)}
+          onClose={closeLanguageInfo}
         />
       </div>
 

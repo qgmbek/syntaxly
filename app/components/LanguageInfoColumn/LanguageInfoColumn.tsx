@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { memo, useEffect, useState, type CSSProperties } from "react";
 import styles from "./LanguageInfoColumn.module.css";
 import {
   Smiley,
@@ -70,7 +70,7 @@ const seedOf = (text: string) =>
 const group = (s: number) => ({ "--s": s }) as CSSProperties;
 const item = (k: number) => ({ "--k": k }) as CSSProperties;
 
-export default function LanguageInfoColumn({
+function LanguageInfoColumn({
   data,
   onClose,
 }: LanguageInfoColumnProps) {
@@ -237,3 +237,5 @@ export default function LanguageInfoColumn({
     </div>
   );
 }
+
+export default memo(LanguageInfoColumn);

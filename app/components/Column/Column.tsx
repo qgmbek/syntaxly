@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, memo, useMemo } from "react";
 import type { ComponentType, CSSProperties, SVGProps } from "react";
 import styles from "./Column.module.css";
 import CodeBlock from "../CodeBlock/CodeBlock";
@@ -57,6 +57,7 @@ interface ColumnData {
 interface ColumnProps {
   data: ColumnData;
   onBlockClick?: (block: Block, blockIndex: number) => void;
+  onBlockSelect?: (columnIndex: number, blockIndex: number) => void;
   activeBlockIndex?: number | null;
   compact?: boolean;
   columnIndex?: number;
@@ -163,21 +164,26 @@ const planCritters = (number: number, count: number): Slot[] => {
   return slots;
 };
 
-export default function Column({
+function Column({
   data,
   onBlockClick,
+  onBlockSelect,
   activeBlockIndex,
   compact = false,
   columnIndex = 0,
   fontSize = 16,
 }: ColumnProps) {
-  const delay = compact ? `${columnIndex * 30}ms` : `${columnIndex * 20}ms`;
+  const cappedIndex = Math.min(columnIndex, 5);
+  const delay = compact ? `${cappedIndex * 22}ms` : `${cappedIndex * 16}ms`;
 
   // --fs-scale is set per breakpoint on the page container (1 on desktop)
   const scaledFont = `calc(${fontSize}px * var(--fs-scale, 1))`;
 
   const HeadIcon = HEAD[data.number % HEAD.length];
-  const slots = planCritters(data.number, data.blocks.length);
+  const slots = useMemo(
+    () => planCritters(data.number, data.blocks.length),
+    [data.number, data.blocks.length],
+  );
 
   return (
     <div
@@ -214,10 +220,19 @@ export default function Column({
               <div
                 className={`${styles.block} ${activeBlockIndex === i ? styles.blockActive : ""}`}
                 style={{ "--i": Math.min(i, 7) } as CSSProperties}
-                onClick={() => onBlockClick?.(block, i)}
+                onClick={() =>
+                  onBlockSelect
+                    ? onBlockSelect(columnIndex, i)
+                    : onBlockClick?.(block, i)
+                }
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && onBlockClick?.(block, i)}
+                onKeyDown={(e) =>
+                  e.key === "Enter" &&
+                  (onBlockSelect
+                    ? onBlockSelect(columnIndex, i)
+                    : onBlockClick?.(block, i))
+                }
               >
                 <div className={styles.blockTitle} style={{ fontSize: scaledFont }}>
                   {block.title}
@@ -255,3 +270,5 @@ export default function Column({
     </div>
   );
 }
+
+export default memo(Column);

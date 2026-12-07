@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  memo,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -34,7 +36,7 @@ interface Tip {
   y: number;
 }
 
-export default function Minimap({
+function Minimap({
   columns,
   selectedColumnIndex,
   selectedBlockIndex,
@@ -43,10 +45,14 @@ export default function Minimap({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
 
-  const offsets = columns.reduce<number[]>((acc, col, i) => {
-    acc.push(i === 0 ? 0 : acc[i - 1] + columns[i - 1].blocks.length);
-    return acc;
-  }, []);
+  const offsets = useMemo(
+    () =>
+      columns.reduce<number[]>((acc, col, i) => {
+        acc.push(i === 0 ? 0 : acc[i - 1] + columns[i - 1].blocks.length);
+        return acc;
+      }, []),
+    [columns],
+  );
 
   useEffect(() => {
     const box = scrollRef.current;
@@ -150,3 +156,5 @@ export default function Minimap({
     </div>
   );
 }
+
+export default memo(Minimap);

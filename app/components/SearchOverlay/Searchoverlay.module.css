@@ -16,9 +16,7 @@
 
 @keyframes kBackdropIn {
   from {
-    background: rgba(0, 0, 0, 0);
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
+    opacity: 0;
   }
 }
 
@@ -113,23 +111,23 @@
   left: 0;
   top: 0;
   height: 100%;
-  width: 1px;
-  background: var(--secondary);
-  border-radius: 0 1px 1px 0;
-  animation: scan 0.9s ease-out forwards;
+  width: 100%;
+  background: linear-gradient(90deg, var(--secondary) 1px, transparent 1px);
+  transform: translate3d(0, 0, 0);
+  animation: scan 0.85s ease-out forwards;
   pointer-events: none;
 }
 
 @keyframes scan {
   0% {
-    left: 0;
+    transform: translate3d(0, 0, 0);
     opacity: 0.9;
   }
   80% {
     opacity: 0.6;
   }
   100% {
-    left: 100%;
+    transform: translate3d(100%, 0, 0);
     opacity: 0;
   }
 }

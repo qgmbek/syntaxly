@@ -10,7 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 
-import { Semicolon, Sparkle, Donut } from "../../ui/HandDrawn";
+import { Semicolon, Sparkle, Donut, Underline } from "../../ui/HandDrawn";
 import styles from "./Features.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
 
@@ -339,6 +339,7 @@ function KeyboardDemo() {
               className={`${styles.lane} ${pos.c === ci ? styles.laneOn : ""}`}
             >
               {col.n}
+              <Underline sweep hover active={pos.c === ci} />
             </span>
 
             {col.b.map((b, ri) => (
@@ -382,6 +383,7 @@ function UniqueDemo() {
 
         <kbd>Ctrl</kbd>
         <kbd>U</kbd>
+        <Underline sweep hover active={on} />
       </button>
 
       <div className={styles.uqList}>
@@ -420,6 +422,7 @@ function OverviewDemo() {
         <i className={compact ? "ri-layout-column-fill" : "ri-layout-column-line"} style={{ fontSize: 18, fontWeight: compact ? "normal" : 300 }} />
 
         {compact ? "Expand columns" : "Overview"}
+        <Underline sweep hover active={compact} />
       </button>
 
       <div className={`${styles.ov} ${compact ? styles.ovCompact : ""}`}>
@@ -468,6 +471,7 @@ function ThemeDemo() {
             </span>
 
             {t.label}
+            <Underline sweep hover active={theme === t.key} />
           </button>
         ))}
       </div>
@@ -520,6 +524,7 @@ function YoursDemo() {
         <kbd>Ctrl</kbd>
         <kbd>Shift</kbd>
         <kbd>F</kbd>
+        <Underline sweep hover active={focus} />
       </button>
 
       <div className={styles.win}>

@@ -799,6 +799,8 @@
 }
 
 .btnB {
+  position: relative;
+  overflow: visible;
   padding: 8px 6px 14px;
   border-radius: 0;
   font-family: var(--font-hand);
@@ -806,8 +808,6 @@
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
-  transition: background-size 0.5s var(--ease);
 }
 
 .btnB::before {
@@ -816,7 +816,6 @@
 
 .btnB:hover {
   transform: none;
-  background-size: 100% 6px;
 }
 
 @media (min-width: 1400px) {

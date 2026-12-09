@@ -802,6 +802,7 @@
 }
 
 .toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -812,17 +813,14 @@
   font-weight: 700;
   line-height: 1;
   color: var(--primary);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
+  background: transparent;
   border: 0;
   cursor: pointer;
-  transition:
-    background-size 0.5s var(--ease),
-    color 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .toggleOn {
   color: var(--column-block-bg);
-  background-size: 100% 6px;
 }
 
 .toggle:focus-visible,
@@ -984,6 +982,7 @@
 }
 
 .lane {
+  position: relative;
   align-self: flex-start;
   padding: 0 0 4px;
   font-family: var(--font-hand);
@@ -992,17 +991,14 @@
   line-height: 1;
   color: var(--column-block-bg);
   opacity: 0.6;
-  background: var(--scribble) left bottom / 0 5px no-repeat;
   transition:
     opacity 0.3s ease,
-    color 0.3s ease,
-    background-size 0.4s var(--ease);
+    color 0.3s ease;
 }
 
 .laneOn {
   opacity: 1;
   color: var(--primary);
-  background-size: 100% 5px;
 }
 
 .cell {
@@ -1182,6 +1178,7 @@
 }
 
 .themeBtn {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1191,17 +1188,14 @@
   font-weight: 700;
   line-height: 1;
   color: rgba(255, 255, 255, 0.65);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
+  background: transparent;
   border: 0;
   cursor: pointer;
-  transition:
-    color 0.25s ease,
-    background-size 0.5s var(--ease);
+  transition: color 0.25s ease;
 }
 
 .themeOn {
   color: #fff;
-  background-size: 100% 6px;
 }
 
 .dots {

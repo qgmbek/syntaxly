@@ -1081,6 +1081,7 @@
 }
 
 .replay {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1090,14 +1091,9 @@
   font-weight: 700;
   line-height: 1;
   color: var(--primary);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
+  background: transparent;
   border: 0;
   cursor: pointer;
-  transition: background-size 0.5s var(--ease);
-}
-
-.replay:hover {
-  background-size: 100% 6px;
 }
 
 .replay:focus-visible {

@@ -475,6 +475,7 @@
 }
 
 .themeBtn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -487,13 +488,11 @@
   line-height: 1;
   white-space: nowrap;
   color: rgba(23, 23, 23, 0.6);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
+  background: transparent;
   border: 0;
   cursor: pointer;
   touch-action: manipulation;
-  transition:
-    color 0.2s ease,
-    background-size 0.5s var(--ease);
+  transition: color 0.2s ease;
   animation: kDemoIn 0.8s var(--ease)
     calc(1.15s + var(--c, 0) * 0.09s) backwards;
 }
@@ -504,7 +503,6 @@
 
 .themeOn {
   color: var(--ink);
-  background-size: 100% 6px;
 }
 
 .themeBtn:focus-visible {
@@ -1294,6 +1292,7 @@
 }
 
 .replay {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1308,15 +1307,10 @@
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
+  background: transparent;
   border: 0;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-size 0.5s var(--ease);
-}
-
-.replay:hover {
-  background-size: 100% 6px;
 }
 
 .replay:focus-visible {
@@ -1477,6 +1471,9 @@
 }
 
 .sUnder {
+  --draw-dur: 1.15s;
+  --draw-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
   position: absolute;
   left: -2%;
   bottom: -0.2em;
@@ -1492,6 +1489,9 @@
 }
 
 .sLoop {
+  --draw-dur: 1.15s;
+  --draw-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
   position: absolute;
   left: -10px;
   top: -4px;

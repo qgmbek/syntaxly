@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import styles from "./Download.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
+import { Underline } from "../../ui/HandDrawn";
 
 type Kind = "win" | "ios" | "android" | "web";
 
@@ -294,6 +295,7 @@ export default function Download() {
                 <a href="#bench" className={styles.jump}>
                   see the bench
                   <i className="ri-arrow-down-line" style={{ fontSize: 20, fontWeight: "bold" }} />
+                  <Underline sweep hover />
                 </a>
               </div>
             </div>
@@ -387,6 +389,7 @@ export default function Download() {
             tabIndex={moved ? 0 : -1}
           >
             tidy the table
+            <Underline sweep hover />
           </button>
         </div>
       </section>
@@ -479,6 +482,7 @@ export default function Download() {
             style={at(0.52)}
           >
             Open Syntaxly
+            <Underline sweep hover />
           </Link>
         </div>
       </section>

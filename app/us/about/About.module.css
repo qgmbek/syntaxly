@@ -755,23 +755,6 @@
   padding: 4px 0 18px;
 }
 
-.tabPill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: var(--tw, 0px);
-  height: 6px;
-  background: var(--scribble) center / 100% 100% no-repeat;
-  opacity: var(--to, 0);
-  translate: var(--tx, 0px) calc(var(--ty, 0px) + var(--th, 0px) - 8px);
-  pointer-events: none;
-  transition:
-    translate var(--pt, 0.55s) var(--ease),
-    width var(--pt, 0.55s) var(--ease),
-    opacity 0.3s ease;
-}
-
 .tab {
   position: relative;
   z-index: 1;
@@ -881,9 +864,7 @@
 }
 
 .panel[data-in] .hint {
-  animation:
-    kSticker 0.8s var(--ease) 1.5s backwards,
-    kBob 2.4s ease-in-out 2.4s infinite;
+  animation: kBob 2.4s ease-in-out 3.1s infinite;
 }
 
 .hintGone {
@@ -1185,6 +1166,8 @@
 }
 
 .ghostButton {
+  position: relative;
+  overflow: visible;
   padding: 8px 6px 14px;
   border-radius: 0;
   font-family: var(--font-hand);
@@ -1192,8 +1175,6 @@
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
-  transition: background-size 0.5s var(--ease);
 }
 
 .ghostButton::before {
@@ -1202,7 +1183,6 @@
 
 .ghostButton:hover {
   transform: none;
-  background-size: 100% 6px;
 }
 
 @media (hover: hover) {
@@ -1718,10 +1698,6 @@
     touch-action: manipulation;
   }
 
-  .tabPill {
-    z-index: 0;
-  }
-
   .panel {
     min-width: 0;
   }
@@ -2217,7 +2193,6 @@
   .button,
   .button::before,
   .tab,
-  .tabPill,
   .hint,
   .odoCol,
   .rows::before,

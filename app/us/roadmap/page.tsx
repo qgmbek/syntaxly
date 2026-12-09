@@ -20,6 +20,7 @@ import {
   Braces,
   Coffee,
   Rocket,
+  Underline,
 } from "../../ui/HandDrawn";
 
 const UPDATED = "October 6, 2026";
@@ -734,6 +735,7 @@ export default function Roadmap() {
             style={at(0.52)}
           >
             Open Syntaxly
+            <Underline sweep hover />
           </Link>
         </div>
       </section>

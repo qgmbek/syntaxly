@@ -2,14 +2,19 @@
   position: relative;
 }
 
+.word path,
+.arrow path {
+  --draw-ease: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
 .arrow path:first-child {
   --draw-delay: var(--arrow-start);
-  --draw-dur: 450ms;
+  --draw-dur: 650ms;
 }
 
 .arrow path:last-child {
-  --draw-delay: calc(var(--arrow-start) + 400ms);
-  --draw-dur: 220ms;
+  --draw-delay: calc(var(--arrow-start) + 540ms);
+  --draw-dur: 320ms;
 }
 
 .word {

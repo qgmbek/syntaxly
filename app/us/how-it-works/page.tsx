@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import styles from "./HowItWorks.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
+import { Underline } from "../../ui/HandDrawn";
 import useReveal from "../../hooks/useReveal";
 
 const STEPS = ["Scan", "Search", "Open", "Copy"];
@@ -636,6 +637,7 @@ export default function HowItWorks() {
             >
               <i className="ri-arrow-go-back-line" style={{ fontSize: 18, fontWeight: "bold" }} />
               Replay
+              <Underline sweep hover />
             </button>
           </div>
         </div>

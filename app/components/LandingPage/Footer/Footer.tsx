@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, MouseEvent, CSSProperties } from "react";
 import Link from "next/link";
 
-import { Rocket, SleepyMoon } from "@/app/ui/HandDrawn";
+import { Rocket, SleepyMoon, Underline } from "@/app/ui/HandDrawn";
 import HandwrittenText, { HandwrittenArrow } from "@/app/ui/HandwrittenText";
 import { TONES } from "@/app/utils/contants";
 
@@ -132,11 +132,26 @@ export default function Footer() {
 
     const update = () => {
       frame = 0;
+      const isFixed = getComputedStyle(node).position === "fixed";
+
+      if (!isFixed) {
+        const rect = node.getBoundingClientRect();
+        const inView = rect.top < viewHeight * 0.88 && rect.bottom > 0;
+        const farAbove = rect.top > viewHeight * 1.05;
+
+        setShown((current) => {
+          if (!current && inView) return true;
+          if (current && farAbove) return false;
+          return current;
+        });
+        return;
+      }
+
       const remaining = docHeight - (window.scrollY + viewHeight);
 
       setShown((current) => {
-        if (!current && remaining < footerHeight * 0.5) return true;
-        if (current && remaining > footerHeight * 0.9) return false;
+        if (!current && remaining < footerHeight * 0.8) return true;
+        if (current && remaining > footerHeight * 0.98) return false;
         return current;
       });
     };
@@ -233,8 +248,8 @@ export default function Footer() {
               <div className={styles.heading}>
                 <HandwrittenText
                   text={column.title}
-                  delay={400 + col * 90}
-                  duration={850}
+                  delay={320 + col * 120}
+                  duration={1150}
                 />
               </div>
 
@@ -256,10 +271,12 @@ export default function Footer() {
                         <i className="ri-arrow-right-up-line" />
                       </span>
                     )}
+                    <Underline sweep hover />
                   </a>
                 ) : (
                   <Link key={link.label} style={style} href={link.href}>
                     {link.label}
+                    <Underline sweep hover />
                   </Link>
                 );
               })}
@@ -273,8 +290,9 @@ export default function Footer() {
         className={styles.toTop}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       >
-        <HandwrittenText text="back to top" delay={1400} />
-        <HandwrittenArrow className={styles.toTopArrow} delay={2600} />
+        <HandwrittenText text="back to top" delay={620} duration={1450} />
+        <HandwrittenArrow className={styles.toTopArrow} delay={1950} />
+        <Underline sweep hover className={styles.toTopLine} />
       </button>
 
       <div className={styles.bottom}>

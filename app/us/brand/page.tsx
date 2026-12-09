@@ -320,6 +320,7 @@ export default function Brand() {
                     <i />
                   </span>
                   {t.label}
+                  <Underline sweep hover active={theme === t.key} />
                 </button>
               ))}
             </div>
@@ -689,6 +690,7 @@ export default function Brand() {
           >
             <i className="ri-refresh-line" style={{ fontSize: 18, fontWeight: "bold" }} />
             Replay
+            <Underline sweep hover />
           </button>
         </div>
       </section>

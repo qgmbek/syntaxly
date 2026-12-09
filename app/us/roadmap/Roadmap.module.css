@@ -538,18 +538,14 @@
 }
 
 .btnB {
+  position: relative;
+  display: inline-block;
   padding: 8px 6px 14px;
   font-family: var(--font-hand);
   font-size: 34px;
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
-  transition: background-size 0.5s var(--ease);
-}
-
-.btnB:hover {
-  background-size: 100% 6px;
 }
 
 .heroBtn {
@@ -732,6 +728,9 @@
 }
 
 .stepArrow {
+  --draw-dur: 1.1s;
+  --draw-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
   position: absolute;
   top: 30px;
   right: -48px;
@@ -791,23 +790,6 @@
   flex-wrap: wrap;
   gap: 6px 22px;
   margin-top: 32px;
-}
-
-.chipPill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: var(--tw, 0px);
-  height: 6px;
-  background: var(--scribble) center / 100% 100% no-repeat;
-  opacity: var(--to, 0);
-  translate: var(--tx, 0px) calc(var(--ty, 0px) + var(--th, 0px) - 8px);
-  pointer-events: none;
-  transition:
-    translate var(--pt, 0.55s) var(--ease),
-    width var(--pt, 0.55s) var(--ease),
-    opacity 0.3s ease;
 }
 
 .chip {
@@ -1969,10 +1951,6 @@
     font-size: 15px;
   }
 
-  .chipPill {
-    height: 5px;
-  }
-
   .journey {
     margin-top: 27px;
   }
@@ -2369,7 +2347,6 @@
   .link,
   .block,
   .chip,
-  .chipPill,
   .letter,
   .btn,
   .btn::before,

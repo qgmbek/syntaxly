@@ -1,0 +1,30 @@
+.hoverLine {
+  position: absolute;
+  left: -2%;
+  bottom: -0.05em;
+  width: 104%;
+  height: 0.28em;
+  color: var(--h-red);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hoverLine path {
+  animation: none;
+  opacity: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.15s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+*:hover > .hoverLine path,
+*:focus-visible > .hoverLine path,
+.hoverLine[data-active="true"] path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoverLine path {
+    transition: none;
+  }
+}

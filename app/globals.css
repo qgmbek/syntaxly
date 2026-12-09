@@ -173,8 +173,9 @@ a:hover {
 }
 
 [data-in] [data-draw] {
-  animation: hDraw var(--draw-dur, 0.9s) cubic-bezier(0.16, 1, 0.3, 1)
-    var(--draw-delay, 0s) forwards;
+  animation: hDraw var(--draw-dur, 0.9s)
+    var(--draw-ease, cubic-bezier(0.16, 1, 0.3, 1)) var(--draw-delay, 0s)
+    forwards;
 }
 
 @keyframes hDraw {

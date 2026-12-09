@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import styles from "./Terms.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
-import { Mushroom, Bee, Crab } from "../../ui/HandDrawn";
+import { Mushroom, Bee, Crab, Underline } from "../../ui/HandDrawn";
 
 const UPDATED = "October 2, 2026";
 
@@ -461,6 +461,7 @@ export default function Terms() {
               style={at(0.12)}
             >
               Back home
+              <Underline sweep hover />
             </Link>
           </div>
         </div>

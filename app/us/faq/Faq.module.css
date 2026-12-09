@@ -501,23 +501,6 @@
   gap: 8px 18px;
 }
 
-.chipPill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: var(--tw, 0px);
-  height: 6px;
-  background: var(--scribble) center / 100% 100% no-repeat;
-  opacity: var(--to, 0);
-  translate: var(--tx, 0px) calc(var(--ty, 0px) + var(--th, 0px) - 8px);
-  pointer-events: none;
-  transition:
-    translate var(--pt, 0.55s) var(--ease),
-    width var(--pt, 0.55s) var(--ease),
-    opacity 0.3s ease;
-}
-
 .chip {
   position: relative;
   z-index: 1;
@@ -978,6 +961,8 @@
 }
 
 .btnB {
+  position: relative;
+  overflow: visible;
   padding: 8px 6px 14px;
   border-radius: 0;
   font-family: var(--font-hand);
@@ -985,8 +970,6 @@
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
-  background: var(--scribble) left bottom / 0 6px no-repeat;
-  transition: background-size 0.5s var(--ease);
 }
 
 .btnB::before {
@@ -995,7 +978,6 @@
 
 .btnB:hover {
   transform: none;
-  background-size: 100% 6px;
 }
 
 @media (min-width: 1400px) {
@@ -1106,7 +1088,6 @@
   .plus,
   .ans,
   .chip,
-  .chipPill,
   .letter,
   .item::before,
   .item:last-child,

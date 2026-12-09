@@ -118,7 +118,7 @@ function DrawnWord({
           data-draw=""
           style={{
             "--draw-delay": `${delay + (offset + i) * step}ms`,
-            "--draw-dur": `${step * 1.15}ms`,
+            "--draw-dur": `${Math.max(step * 2.1, 240)}ms`,
           } as CSSProperties}
         />
       ))}

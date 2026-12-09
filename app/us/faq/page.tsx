@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import styles from "./Faq.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
+import { Underline } from "../../ui/HandDrawn";
 
 type Item = {
   cat: string;
@@ -600,6 +601,7 @@ export default function Faq() {
             style={at(0.52)}
           >
             Open Syntaxly
+            <Underline sweep hover />
           </Link>
         </div>
       </section>

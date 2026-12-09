@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import styles from "./HandDrawn.module.css";
 
 type MarkProps = SVGProps<SVGSVGElement> & { draw?: boolean };
 
@@ -32,18 +33,32 @@ function Shape({
   );
 }
 
-export function Underline({ draw = true, ...rest }: MarkProps) {
+export function Underline({
+  draw = true,
+  sweep = false,
+  hover = false,
+  active = false,
+  className = "",
+  ...rest
+}: MarkProps & { sweep?: boolean; hover?: boolean; active?: boolean }) {
   return (
     <svg
       viewBox="0 0 200 12"
       preserveAspectRatio="none"
-      strokeWidth={3}
+      strokeWidth={sweep ? 1.8 : 3}
+      className={`${hover ? styles.hoverLine : ""} ${className}`.trim() || undefined}
+      data-active={hover && active ? "true" : undefined}
       {...base}
       {...rest}
     >
       <path
-        d="M3 8 C14 3 22 12 34 6 S56 11 68 5 S92 11 104 6 S128 10 140 5 S166 10 180 6 S194 7 197 5"
-        {...d(draw)}
+        d={
+          sweep
+            ? "M2 8 C58 4 138 9 198 5"
+            : "M3 8 C14 3 22 12 34 6 S56 11 68 5 S92 11 104 6 S128 10 140 5 S166 10 180 6 S194 7 197 5"
+        }
+        vectorEffect={sweep ? "non-scaling-stroke" : undefined}
+        {...(hover ? { pathLength: 1 } : d(draw))}
       />
     </svg>
   );

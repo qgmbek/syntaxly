@@ -12,7 +12,8 @@ import Link from "next/link";
 import styles from "./About.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
 import useReveal from "../../hooks/useReveal";
-import { Arrow, Duck, Coffee, Spiral } from "../../ui/HandDrawn";
+import { Duck, Coffee, Spiral, Underline } from "../../ui/HandDrawn";
+import HandwrittenText, { HandwrittenArrow } from "../../ui/HandwrittenText";
 
 type Field = "What it is" | "How it's used" | "Example" | "Tip";
 
@@ -110,8 +111,6 @@ const letters = (text: string, line: number) => {
 
 export default function About() {
   const revealRef = useReveal<HTMLElement>(0.15);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [field, setField] = useState<Field>("What it is");
   const [swapDir, setSwapDir] = useState<"fwd" | "back">("fwd");
   const [touched, setTouched] = useState(false);
@@ -149,36 +148,6 @@ export default function About() {
     };
   }, [revealRef]);
 
-  useEffect(() => {
-    const tabs = tabsRef.current;
-    const el = tabRefs.current[ORDER.indexOf(field)];
-    if (!tabs || !el) return;
-
-    const place = (snap: boolean) => {
-      if (snap) tabs.style.setProperty("--pt", "0s");
-
-      tabs.style.setProperty("--tx", `${el.offsetLeft}px`);
-      tabs.style.setProperty("--ty", `${el.offsetTop}px`);
-      tabs.style.setProperty("--tw", `${el.offsetWidth}px`);
-      tabs.style.setProperty("--th", `${el.offsetHeight}px`);
-      tabs.style.setProperty("--to", "1");
-
-      if (snap) {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => tabs.style.removeProperty("--pt")),
-        );
-      }
-    };
-
-    place(tabs.style.getPropertyValue("--to") !== "1");
-
-    const onResize = () => place(true);
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(onResize);
-
-    return () => window.removeEventListener("resize", onResize);
-  }, [field]);
-
   const trackPointer = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -204,7 +173,12 @@ export default function About() {
     <main ref={revealRef} className={styles.page}>
       <Duck
         className={`${styles.decor} ${styles.decorDuck}`}
-        style={{ "--fill": "var(--h-butter)", "--fill2": "var(--h-red)" } as CSSProperties}
+        style={
+          {
+            "--fill": "var(--h-butter)",
+            "--fill2": "var(--h-red)",
+          } as CSSProperties
+        }
       />
       <Coffee className={`${styles.decor} ${styles.decorCoffee}`} />
       <Spiral className={`${styles.decor} ${styles.decorSpiral}`} />
@@ -260,7 +234,10 @@ export default function About() {
                 className={`${styles.button} ${styles.primaryButton} ${styles.heroBtn}`}
               >
                 Get Started
-                <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
+                <i
+                  className="ri-arrow-right-up-line"
+                  style={{ fontSize: 18, fontWeight: "bold" }}
+                />
               </Link>
             </div>
           </div>
@@ -369,7 +346,10 @@ export default function About() {
                 aria-label="Copy code"
               >
                 {blockCopied ? (
-                  <i className="ri-check-line" style={{ fontSize: 20, fontWeight: "bold" }} />
+                  <i
+                    className="ri-check-line"
+                    style={{ fontSize: 20, fontWeight: "bold" }}
+                  />
                 ) : (
                   <i className="ri-file-copy-2-line" style={{ fontSize: 20 }} />
                 )}
@@ -395,15 +375,10 @@ export default function About() {
           data-reveal
           style={at(0.1, 36)}
         >
-          <div ref={tabsRef} className={styles.tabs} role="tablist">
-            <span className={styles.tabPill} aria-hidden="true" />
-
+          <div className={styles.tabs} role="tablist">
             {ORDER.map((f, i) => (
               <button
                 key={f}
-                ref={(node) => {
-                  tabRefs.current[i] = node;
-                }}
                 role="tab"
                 aria-selected={field === f}
                 onClick={() => selectField(f)}
@@ -413,6 +388,7 @@ export default function About() {
                 style={{ "--c": i } as CSSProperties}
               >
                 {f}
+                <Underline sweep hover active={field === f} />
               </button>
             ))}
           </div>
@@ -441,11 +417,8 @@ export default function About() {
               className={`${styles.hint} ${touched ? styles.hintGone : ""}`}
               aria-hidden="true"
             >
-              <Arrow
-                className={styles.hintArrow}
-                style={{ "--draw-delay": "1.7s" } as CSSProperties}
-              />
-              try the tabs
+              <HandwrittenArrow className={styles.hintArrow} delay={2250} />
+              <HandwrittenText text="try the tabs" delay={1000} duration={1350} />
             </span>
           </div>
         </div>
@@ -500,7 +473,7 @@ export default function About() {
           style={at(0.1)}
         >
           Syntaxly is built by Khogambyek Yersin, a computer science student who
-          got tired of re-reading docs for things he already knew. It&apos;s
+          got tired of re-reading docs for things he already knew. It's
           made with Next.js and TypeScript, and it grows one language at a time.
         </p>
       </section>
@@ -520,7 +493,10 @@ export default function About() {
             style={at(0.4)}
           >
             Get Started
-            <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
+            <i
+              className="ri-arrow-right-up-line"
+              style={{ fontSize: 18, fontWeight: "bold" }}
+            />
           </Link>
 
           <Link
@@ -530,6 +506,7 @@ export default function About() {
             style={at(0.52)}
           >
             Back home
+            <Underline sweep hover />
           </Link>
         </div>
       </section>

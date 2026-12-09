@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import styles from "./Privacy.module.css";
 import HeroBoxGlow from "../HeroBoxGlow";
-import { Ghost, Cactus, Cloudy } from "../../ui/HandDrawn";
+import { Ghost, Cactus, Cloudy, Underline } from "../../ui/HandDrawn";
 
 const UPDATED = "October 2, 2026";
 
@@ -516,6 +516,7 @@ export default function Privacy() {
               style={at(0.12)}
             >
               Back home
+              <Underline sweep hover />
             </Link>
           </div>
         </div>

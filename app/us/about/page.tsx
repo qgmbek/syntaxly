@@ -109,6 +109,7 @@ const letters = (text: string, line: number) => {
 
 export default function About() {
   const revealRef = useReveal<HTMLElement>(0.15);
+  const heroMainRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [field, setField] = useState<Field>("What it is");
@@ -178,6 +179,89 @@ export default function About() {
     return () => window.removeEventListener("resize", onResize);
   }, [field]);
 
+  useEffect(() => {
+    const el = heroMainRef.current;
+    if (!el) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reducedMotion) {
+      const onMove = (e: globalThis.MouseEvent) => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      };
+
+      el.addEventListener("mousemove", onMove, { passive: true });
+      return () => el.removeEventListener("mousemove", onMove);
+    }
+
+    let hovering = false;
+    let targetX = el.clientWidth * 0.68;
+    let targetY = el.clientHeight * 0.42;
+    let currentX = targetX;
+    let currentY = targetY;
+    let glowOpacity = 0.6;
+    let frame = 0;
+    const start = performance.now();
+
+    const onMove = (e: globalThis.MouseEvent) => {
+      const rect = el.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+      targetY = e.clientY - rect.top;
+      hovering = true;
+    };
+
+    const onLeave = () => {
+      hovering = false;
+    };
+
+    const tick = (now: number) => {
+      const t = (now - start) / 1000;
+      const w = el.clientWidth || 1;
+      const h = el.clientHeight || 1;
+
+      if (!hovering) {
+        targetX = w * 0.66 + Math.cos(t * 0.55) * Math.min(180, w * 0.16);
+        targetY = h * 0.42 + Math.sin(t * 0.8) * Math.min(110, h * 0.14);
+      }
+
+      const ease = hovering ? 0.14 : 0.045;
+      currentX += (targetX - currentX) * ease;
+      currentY += (targetY - currentY) * ease;
+      glowOpacity += ((hovering ? 1 : 0.62) - glowOpacity) * 0.08;
+
+      const driftX = hovering ? Math.sin(t * 1.9) * 8 : 0;
+      const driftY = hovering ? Math.cos(t * 1.5) * 8 : 0;
+      const radius = 250 + Math.sin(t * 2.1) * 34;
+
+      const cycle = (t % 2.6) / 2.6;
+      const waveProgress = 1 - Math.pow(1 - cycle, 3);
+      const waveOpacity = Math.min(1, cycle * 4.5) * Math.pow(1 - cycle, 1.4) * 0.85;
+
+      el.style.setProperty("--mx", `${(currentX + driftX).toFixed(1)}px`);
+      el.style.setProperty("--my", `${(currentY + driftY).toFixed(1)}px`);
+      el.style.setProperty("--r", `${radius.toFixed(1)}px`);
+      el.style.setProperty("--glow-o", glowOpacity.toFixed(3));
+      el.style.setProperty("--wave", `${(waveProgress * 105).toFixed(1)}%`);
+      el.style.setProperty("--wave-o", waveOpacity.toFixed(3));
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    el.addEventListener("mousemove", onMove, { passive: true });
+    el.addEventListener("mouseleave", onLeave);
+    frame = requestAnimationFrame(tick);
+
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const trackPointer = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -213,8 +297,9 @@ export default function About() {
           <span className={styles.railName}>ABOUT</span>
         </aside>
 
-        <div className={styles.heroMain} onMouseMove={trackPointer}>
+        <div ref={heroMainRef} className={styles.heroMain}>
           <div className={styles.orb} />
+          <div className={styles.heroPing} aria-hidden="true" />
 
           <div className={styles.heroInner}>
             <h1

@@ -203,13 +203,6 @@
   }
 }
 
-@keyframes gridReveal {
-  to {
-    -webkit-mask-size: 320% 320%;
-    mask-size: 320% 320%;
-  }
-}
-
 @keyframes rise {
   from {
     transform: translateY(110%);
@@ -265,50 +258,6 @@
   isolation: isolate;
   padding: 170px 5vw 70px;
   overflow: hidden;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(23, 23, 23, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 23, 23, 0.08) 1px, transparent 1px);
-  background-size: 80px 80px;
-  -webkit-mask-image: radial-gradient(
-    circle closest-side,
-    #000 65%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(circle closest-side, #000 65%, transparent 100%);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 0% 0%;
-  mask-size: 0% 0%;
-  animation: gridReveal 1.6s var(--ease) 0.15s forwards;
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle 460px at var(--mx, 70%) var(--my, 30%),
-    rgba(0, 255, 208, 0.16),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-.hero:hover::after {
-  opacity: 1;
 }
 
 .orb {
@@ -1117,7 +1066,6 @@
 }
 
 @media (hover: none) {
-  .hero::after,
   .item::before {
     display: none;
   }
@@ -1128,7 +1076,6 @@
   .letter,
   .sticker,
   .leadWord,
-  .hero::before,
   .hl,
   .searchBar,
   .searchInner > svg,
@@ -1149,11 +1096,6 @@
   .itemOpen .link,
   .ctaTitle[data-in] .maskIn {
     animation: none;
-  }
-
-  .hero::before {
-    -webkit-mask-size: 320% 320%;
-    mask-size: 320% 320%;
   }
 
   .hl {

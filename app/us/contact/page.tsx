@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import styles from "./Contact.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 import { Smiley, Octopus, Burst } from "../../ui/HandDrawn";
 
 type Item = {
@@ -101,8 +102,6 @@ export default function Contact() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    e.currentTarget.style.setProperty("--mx", `${x}px`);
-    e.currentTarget.style.setProperty("--my", `${y}px`);
     e.currentTarget.style.setProperty(
       "--px",
       ((x / rect.width - 0.5) * 2).toFixed(3),
@@ -178,6 +177,7 @@ export default function Contact() {
         onMouseLeave={resetPointer}
       >
         <div className={styles.orb} />
+        <HeroBoxGlow maskedGrid />
 
         <Smiley className={`${styles.decor} ${styles.decorSmile}`} />
         <Octopus className={`${styles.decor} ${styles.decorOcto}`} />

@@ -6,10 +6,10 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
 } from "react";
 import Link from "next/link";
 import styles from "./Privacy.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 import { Ghost, Cactus, Cloudy } from "../../ui/HandDrawn";
 
 const UPDATED = "October 2, 2026";
@@ -158,12 +158,6 @@ const at = (seconds: number, distance?: number) =>
     "--delay": `${seconds}s`,
     ...(distance ? { "--dist": `${distance}px` } : {}),
   }) as CSSProperties;
-
-const trackPointer = (e: MouseEvent<HTMLElement>) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-};
 
 const letters = (text: string, line: number) => {
   let n = 0;
@@ -357,8 +351,9 @@ export default function Privacy() {
         <div ref={bar} className={styles.progressBar} />
       </div>
 
-      <header className={styles.hero} onMouseMove={trackPointer}>
+      <header className={styles.hero}>
         <div className={styles.orb} />
+        <HeroBoxGlow maskedGrid />
 
         <div className={styles.heroInner}>
           <h1 className={styles.title} aria-label="Privacy Policy.">

@@ -267,29 +267,6 @@
   justify-content: flex-end;
   padding: 120px 5vw 7vh;
   overflow: hidden;
-  background-image:
-    linear-gradient(to right, rgba(23, 23, 23, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 23, 23, 0.08) 1px, transparent 1px);
-  background-size: 80px 80px;
-}
-
-.main::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle 460px at var(--mx, 70%) var(--my, 30%),
-    rgba(0, 255, 208, 0.16),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-.main:hover::after {
-  opacity: 1;
 }
 
 .orb {
@@ -1124,12 +1101,6 @@
   .every,
   .today {
     padding: 0 18px;
-  }
-}
-
-@media (hover: none) {
-  .main::after {
-    display: none;
   }
 }
 

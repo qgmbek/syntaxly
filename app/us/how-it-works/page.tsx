@@ -5,11 +5,11 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
 } from "react";
 import Link from "next/link";
 
 import styles from "./HowItWorks.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 import useReveal from "../../hooks/useReveal";
 
 const STEPS = ["Scan", "Search", "Open", "Copy"];
@@ -383,12 +383,6 @@ export default function HowItWorks() {
     return () => cancelAnimationFrame(raf);
   }, [step, run, started]);
 
-  const trackPointer = (e: MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   return (
     <main ref={revealRef} className={styles.page}>
       <span className={`${styles.decor} ${styles.d1}`} aria-hidden="true" />
@@ -400,8 +394,9 @@ export default function HowItWorks() {
           <span className={styles.railName}>HOW IT WORKS</span>
         </aside>
 
-        <div className={styles.heroMain} onMouseMove={trackPointer}>
+        <div className={styles.heroMain}>
           <div className={styles.orb} />
+          <HeroBoxGlow />
 
           <div className={styles.heroInner}>
             <h1

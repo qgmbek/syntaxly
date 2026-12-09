@@ -12,6 +12,7 @@ import Link from "next/link";
 
 import { Semicolon, Sparkle, Donut } from "../../ui/HandDrawn";
 import styles from "./Features.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 
 type Block = {
   t: string;
@@ -640,8 +641,9 @@ export default function Features() {
           <span className={styles.railName}>FEATURES</span>
         </aside>
 
-        <div className={styles.heroMain} onMouseMove={trackPointer}>
+        <div className={styles.heroMain}>
           <div className={styles.orb} />
+          <HeroBoxGlow />
 
           <div className={styles.heroInner}>
             <h1 className={styles.title} aria-label="Few features. All sharp.">

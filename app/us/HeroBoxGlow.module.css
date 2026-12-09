@@ -1,0 +1,131 @@
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(23, 23, 23, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 23, 23, 0.08) 1px, transparent 1px);
+  background-size: var(--grid, 80px) var(--grid, 80px);
+}
+
+.gridMasked {
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    #000 65%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(circle closest-side, #000 65%, transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 0% 0%;
+  mask-size: 0% 0%;
+  animation: gridReveal 1.6s var(--ease, cubic-bezier(0.16, 1, 0.3, 1)) 0.15s
+    forwards;
+}
+
+@keyframes gridReveal {
+  to {
+    -webkit-mask-size: 320% 320%;
+    mask-size: 320% 320%;
+  }
+}
+
+.glow,
+.ping {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: conic-gradient(
+    from 90deg at 1px 1px,
+    color-mix(in srgb, var(--primary) 28%, transparent) 25%,
+    transparent 0
+  );
+  background-size: var(--grid, 80px) var(--grid, 80px);
+  background-position: 0 0;
+  opacity: 0;
+}
+
+.glow {
+  -webkit-mask-image: radial-gradient(
+    circle var(--r, 270px) at var(--mx, 68%) var(--my, 42%),
+    #000 0%,
+    rgba(0, 0, 0, 0.82) 40%,
+    rgba(0, 0, 0, 0.36) 76%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--r, 270px) at var(--mx, 68%) var(--my, 42%),
+    #000 0%,
+    rgba(0, 0, 0, 0.82) 40%,
+    rgba(0, 0, 0, 0.36) 76%,
+    transparent 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: var(--glow-o, 0);
+}
+
+.root[data-hover="true"] .glow {
+  opacity: var(--glow-o, 1);
+}
+
+.ping {
+  -webkit-mask-image: radial-gradient(
+    circle 440px at var(--mx, 68%) var(--my, 42%),
+    transparent calc(var(--wave, 0%) - 20%),
+    rgba(0, 0, 0, 0.72) calc(var(--wave, 0%) - 7%),
+    #000 var(--wave, 0%),
+    transparent calc(var(--wave, 0%) + 16%)
+  );
+  mask-image: radial-gradient(
+    circle 440px at var(--mx, 68%) var(--my, 42%),
+    transparent calc(var(--wave, 0%) - 20%),
+    rgba(0, 0, 0, 0.72) calc(var(--wave, 0%) - 7%),
+    #000 var(--wave, 0%),
+    transparent calc(var(--wave, 0%) + 16%)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: var(--wave-o, 0);
+}
+
+@media (max-width: 480px) {
+  .root {
+    --grid: 48px;
+  }
+}
+
+@media (hover: none) {
+  .glow {
+    opacity: var(--glow-o, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gridMasked {
+    animation: none;
+    -webkit-mask-size: 320% 320%;
+    mask-size: 320% 320%;
+  }
+
+  .glow {
+    transition: opacity 0.2s ease;
+  }
+
+  .ping {
+    display: none;
+  }
+}

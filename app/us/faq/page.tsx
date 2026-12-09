@@ -10,6 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import styles from "./Faq.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 
 type Item = {
   cat: string;
@@ -368,8 +369,9 @@ export default function Faq() {
       <span className={`${styles.decor} ${styles.d2}`} aria-hidden="true" />
       <span className={`${styles.decor} ${styles.d3}`} aria-hidden="true" />
 
-      <header className={styles.hero} onMouseMove={trackPointer}>
+      <header className={styles.hero}>
         <div className={styles.orb} />
+        <HeroBoxGlow maskedGrid />
 
         <div className={styles.heroInner}>
           <h1 className={styles.title} aria-label="Questions, answered.">

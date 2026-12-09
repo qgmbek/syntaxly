@@ -9,6 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import styles from "./Brand.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 import { Underline, Loop, Snail, Owl, Cactus, Frog } from "../../ui/HandDrawn";
 
 type Theme = "default" | "monochrome" | "satisfying-fun";
@@ -247,8 +248,9 @@ export default function Brand() {
           <span className={styles.railName}>BRAND</span>
         </aside>
 
-        <div className={styles.heroMain} onMouseMove={trackPointer}>
+        <div className={styles.heroMain}>
           <div className={styles.orb} />
+          <HeroBoxGlow />
 
           <button
             className={styles.bigMark}

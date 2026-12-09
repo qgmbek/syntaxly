@@ -6,11 +6,11 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
 } from "react";
 import Link from "next/link";
 
 import styles from "./Roadmap.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 import {
   Arrow,
   Turtle,
@@ -229,12 +229,6 @@ const at = (seconds: number, distance?: number) =>
     ...(distance ? { "--dist": `${distance}px` } : {}),
   }) as CSSProperties;
 
-const trackPointer = (e: MouseEvent<HTMLElement>) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-};
-
 const letters = (text: string, line: number) => {
   let n = 0;
 
@@ -452,8 +446,9 @@ export default function Roadmap() {
           <span className={styles.railName}>ROADMAP</span>
         </aside>
 
-        <div className={styles.heroMain} onMouseMove={trackPointer}>
+        <div className={styles.heroMain}>
           <div className={styles.orb} />
+          <HeroBoxGlow />
 
           <div className={styles.heroInner}>
             <h1 className={styles.title} aria-label="Where it's going.">

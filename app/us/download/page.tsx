@@ -5,11 +5,11 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
   type PointerEvent,
 } from "react";
 import Link from "next/link";
 import styles from "./Download.module.css";
+import HeroBoxGlow from "../HeroBoxGlow";
 
 type Kind = "win" | "ios" | "android" | "web";
 
@@ -207,12 +207,6 @@ export default function Download() {
     return () => io.disconnect();
   }, []);
 
-  const trackPointer = (e: MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   const down = (i: number) => (e: PointerEvent<HTMLElement>) => {
     if (window.innerWidth <= 900) return;
     if ((e.target as HTMLElement).closest("a")) return;
@@ -260,8 +254,9 @@ export default function Download() {
           <span className={styles.railName}>DOWNLOAD</span>
         </aside>
 
-        <div className={styles.main} onMouseMove={trackPointer}>
+        <div className={styles.main}>
           <div className={styles.orb} />
+          <HeroBoxGlow />
 
           <div className={styles.intro}>
             <h1 className={styles.title} aria-label="The apps are in the making.">

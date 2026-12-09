@@ -70,54 +70,6 @@
   overflow: hidden;
 }
 
-.main::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgba(23, 23, 23, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 23, 23, 0.08) 1px, transparent 1px);
-  background-size: 80px 80px;
-  -webkit-mask-image: radial-gradient(
-    circle closest-side,
-    #000 65%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle closest-side,
-    #000 65%,
-    transparent 100%
-  );
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 0% 0%;
-  mask-size: 0% 0%;
-  animation: gridReveal 1.6s var(--ease) 0.15s forwards;
-}
-
-.main::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle 460px at var(--mx, 70%) var(--my, 30%),
-    rgba(0, 255, 208, 0.16),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-.main:hover::after {
-  opacity: 1;
-}
-
 .orb {
   position: absolute;
   width: 800px;
@@ -476,13 +428,6 @@
   border: 0;
 }
 
-@keyframes gridReveal {
-  to {
-    -webkit-mask-size: 320% 320%;
-    mask-size: 320% 320%;
-  }
-}
-
 @keyframes drift {
   0%,
   100% {
@@ -804,12 +749,10 @@
   }
 
   .main {
+    --grid: 56px;
+
     gap: 28px;
     padding: 36px 20px 20px;
-  }
-
-  .main::before {
-    background-size: 56px 56px;
   }
 
   .intro {
@@ -1020,12 +963,10 @@
   }
 
   .main {
+    --grid: 48px;
+
     padding: 36px 16px 22px;
     gap: 24px;
-  }
-
-  .main::before {
-    background-size: 48px 48px;
   }
 
   .intro {
@@ -1239,10 +1180,6 @@
 }
 
 @media (hover: none) {
-  .main::after {
-    display: none;
-  }
-
   .tile:active .fill {
     transform: translateY(0);
     border-radius: 0;
@@ -1265,7 +1202,6 @@
   .orb,
   .rail,
   .railName,
-  .main::before,
   .letter,
   .highlighted,
   .sticker,
@@ -1279,11 +1215,6 @@
   .value,
   .checkPop {
     animation: none;
-  }
-
-  .main::before {
-    -webkit-mask-size: 320% 320%;
-    mask-size: 320% 320%;
   }
 
   .highlighted {

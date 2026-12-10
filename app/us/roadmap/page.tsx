@@ -294,8 +294,6 @@ export default function Roadmap() {
   const root = useRef<HTMLElement>(null);
   const journey = useRef<HTMLDivElement>(null);
   const io = useRef<IntersectionObserver | null>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const counts = useMemo(() => {
     const m: Record<Filter, number> = {
@@ -395,39 +393,6 @@ export default function Roadmap() {
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
-
-  useEffect(() => {
-    const wrap = chipsRef.current;
-    const idx = FILTERS.findIndex((f) => f.key === filter);
-    const el = chipRefs.current[idx];
-
-    if (!wrap || !el) return;
-
-    const place = (snap: boolean) => {
-      if (snap) wrap.style.setProperty("--pt", "0s");
-
-      wrap.style.setProperty("--tx", `${el.offsetLeft}px`);
-      wrap.style.setProperty("--ty", `${el.offsetTop}px`);
-      wrap.style.setProperty("--tw", `${el.offsetWidth}px`);
-      wrap.style.setProperty("--th", `${el.offsetHeight}px`);
-      wrap.style.setProperty("--to", "1");
-
-      if (snap) {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => wrap.style.removeProperty("--pt")),
-        );
-      }
-    };
-
-    place(wrap.style.getPropertyValue("--to") !== "1");
-
-    const onResize = () => place(true);
-
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(onResize);
-
-    return () => window.removeEventListener("resize", onResize);
-  }, [filter]);
 
   const watch = (el: HTMLElement | null) => {
     if (el && io.current && !el.hasAttribute("data-in")) {
@@ -594,16 +559,10 @@ export default function Roadmap() {
           className={styles.filters}
           role="group"
           aria-label="Filter by status"
-          ref={chipsRef}
         >
-          <span className={styles.chipPill} aria-hidden="true" />
-
-          {FILTERS.map((f, i) => (
+          {FILTERS.map((f) => (
             <button
               key={f.key}
-              ref={(node) => {
-                chipRefs.current[i] = node;
-              }}
               className={`${styles.chip} ${
                 filter === f.key ? styles.chipOn : ""
               }`}
@@ -612,6 +571,7 @@ export default function Roadmap() {
             >
               {f.label}
               <span>{counts[f.key]}</span>
+              <Underline sweep hover active={filter === f.key} />
             </button>
           ))}
         </div>

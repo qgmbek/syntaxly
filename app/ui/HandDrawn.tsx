@@ -45,7 +45,7 @@ export function Underline({
     <svg
       viewBox="0 0 200 12"
       preserveAspectRatio="none"
-      strokeWidth={sweep ? 1.8 : 3}
+      strokeWidth={sweep ? 2 : 3}
       className={`${hover ? styles.hoverLine : ""} ${className}`.trim() || undefined}
       data-active={hover && active ? "true" : undefined}
       {...base}
@@ -54,7 +54,7 @@ export function Underline({
       <path
         d={
           sweep
-            ? "M2 8 C58 4 138 9 198 5"
+            ? "M2 8 C22 3 38 11 58 6 S96 11 116 5 S154 11 174 6 S192 8 198 5"
             : "M3 8 C14 3 22 12 34 6 S56 11 68 5 S92 11 104 6 S128 10 140 5 S166 10 180 6 S194 7 197 5"
         }
         vectorEffect={sweep ? "non-scaling-stroke" : undefined}

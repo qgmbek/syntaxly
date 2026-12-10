@@ -219,8 +219,6 @@ export default function Faq() {
   const input = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const ioRef = useRef<IntersectionObserver | null>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const q = query.trim().toLowerCase();
 
@@ -328,36 +326,6 @@ export default function Faq() {
     };
   }, []);
 
-  useEffect(() => {
-    const wrap = chipsRef.current;
-    const el = chipRefs.current[CATS.indexOf(cat)];
-    if (!wrap || !el) return;
-
-    const place = (snap: boolean) => {
-      if (snap) wrap.style.setProperty("--pt", "0s");
-
-      wrap.style.setProperty("--tx", `${el.offsetLeft}px`);
-      wrap.style.setProperty("--ty", `${el.offsetTop}px`);
-      wrap.style.setProperty("--tw", `${el.offsetWidth}px`);
-      wrap.style.setProperty("--th", `${el.offsetHeight}px`);
-      wrap.style.setProperty("--to", "1");
-
-      if (snap) {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => wrap.style.removeProperty("--pt")),
-        );
-      }
-    };
-
-    place(wrap.style.getPropertyValue("--to") !== "1");
-
-    const onResize = () => place(true);
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(onResize);
-
-    return () => window.removeEventListener("resize", onResize);
-  }, [cat]);
-
   const watch = (el: HTMLElement | null) => {
     if (el && ioRef.current && !el.hasAttribute("data-in")) {
       ioRef.current.observe(el);
@@ -440,15 +408,10 @@ export default function Faq() {
       </div>
 
       <div className={styles.chips} role="group" aria-label="Filter by topic">
-        <div ref={chipsRef} className={styles.chipsInner}>
-          <span className={styles.chipPill} aria-hidden="true" />
-
+        <div className={styles.chipsInner}>
           {CATS.map((c, ci) => (
             <button
               key={c}
-              ref={(node) => {
-                chipRefs.current[ci] = node;
-              }}
               className={`${styles.chip} ${cat === c ? styles.chipOn : ""}`}
               style={{ "--c": ci } as CSSProperties}
               onClick={() => setCat(c)}
@@ -456,6 +419,7 @@ export default function Faq() {
             >
               {c}
               <span>{counts[c]}</span>
+              <Underline sweep hover active={cat === c} />
             </button>
           ))}
         </div>

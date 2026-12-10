@@ -599,7 +599,7 @@ function AdminLoginScreen({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!loading && name.trim() && password) {
-      onSubmit(name.trim(), password);
+      onSubmit(name.trim().toUpperCase(), password);
     }
   };
 
@@ -620,7 +620,7 @@ function AdminLoginScreen({
             id="admin-name"
             className={styles.nameInput}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setName(event.target.value.toUpperCase())}
             placeholder="Enter name"
             autoComplete="username"
             autoCapitalize="characters"
@@ -661,9 +661,13 @@ function AdminLoginScreen({
 }
 
 function CreateNameScreen({
+  error,
+  loading,
   onBack,
   onContinue,
 }: {
+  error: string | null;
+  loading: boolean;
   onBack: () => void;
   onContinue: (name: string) => void;
 }) {
@@ -672,7 +676,7 @@ function CreateNameScreen({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (trimmed) onContinue(trimmed);
+    if (trimmed && !loading) onContinue(trimmed);
   };
 
   return (
@@ -681,6 +685,7 @@ function CreateNameScreen({
         type="button"
         className={styles.backBtn}
         onClick={onBack}
+        disabled={loading}
       >
         <i className="ri-arrow-left-line" />
         Back
@@ -703,15 +708,24 @@ function CreateNameScreen({
           onChange={(e) => setName(e.target.value)}
           placeholder="Enter name…"
           autoFocus
+          aria-label="Language or framework name"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "create-name-error" : undefined}
         />
+
+        {error && (
+          <p id="create-name-error" className={styles.formError} role="alert">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           className={`${styles.btn} ${styles.btnPrimary} ${styles.nameSubmit}`}
-          disabled={!name.trim()}
+          disabled={!name.trim() || loading}
         >
-          <i className="ri-arrow-right-line" />
-          Start Building
+          <i className={loading ? "ri-loader-4-line" : "ri-arrow-right-line"} />
+          {loading ? "Checking…" : "Start Building"}
         </button>
       </form>
     </div>
@@ -983,10 +997,11 @@ export default function EditorPanel() {
 
   const handleActionSelect = useCallback(
     (action: "create" | "update" | "delete") => {
+      setLookupError(null);
+      setLookupLoading(false);
       if (action === "create") {
         setScreen("create-name");
       } else {
-        setLookupError(null);
         setDeleteError(null);
         setDeleteTarget(null);
         setScreen(action === "update" ? "update-name" : "delete-name");
@@ -995,18 +1010,53 @@ export default function EditorPanel() {
     [],
   );
 
-  const handleNameContinue = useCallback((name: string) => {
-    const firstCol = emptyColumn(1);
-    setSaved("");
-    setDoc({
-      name,
-      columns: [firstCol],
-      languageInfo: emptyLanguageInfo(name),
-    });
-    setActiveCol(firstCol.id);
-    setJsonPreview(false);
-    setSaveStatus(null);
-    setScreen("editor");
+  const handleNameContinue = useCallback(async (name: string) => {
+    setLookupLoading(true);
+    setLookupError(null);
+
+    try {
+      const response = await fetch("/api/syntax");
+      const data = await readResponseData(response);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not check existing syntax documents.");
+      }
+
+      if (!Array.isArray(data)) {
+        throw new Error("The syntax list response was invalid.");
+      }
+
+      const existing = data.find(
+        (item: SyntaxListItem) =>
+          typeof item.name === "string" &&
+          item.name.trim().toLowerCase() === name.trim().toLowerCase(),
+      );
+
+      if (existing) {
+        setLookupError(`"${existing.name}" already exists.`);
+        return;
+      }
+
+      const firstCol = emptyColumn(1);
+      setSaved("");
+      setDoc({
+        name,
+        columns: [firstCol],
+        languageInfo: emptyLanguageInfo(name),
+      });
+      setActiveCol(firstCol.id);
+      setJsonPreview(false);
+      setSaveStatus(null);
+      setScreen("editor");
+    } catch (error) {
+      setLookupError(
+        error instanceof Error
+          ? error.message
+          : "Could not check existing syntax documents.",
+      );
+    } finally {
+      setLookupLoading(false);
+    }
   }, []);
 
   const handleBackToActions = useCallback(() => {
@@ -1372,6 +1422,8 @@ export default function EditorPanel() {
     return (
       <div className={styles.panel}>
         <CreateNameScreen
+          error={lookupError}
+          loading={lookupLoading}
           onBack={handleBackToActions}
           onContinue={handleNameContinue}
         />

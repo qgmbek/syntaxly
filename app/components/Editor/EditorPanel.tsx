@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo, useEffect } from "react";
-import { Reorder, useDragControls } from "framer-motion";
+import { Reorder, motion, useDragControls, useReducedMotion } from "framer-motion";
 import styles from "./EditorPanel.module.css";
 import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
 
@@ -100,6 +100,10 @@ type Screen =
   | "delete-confirm"
   | "delete-success"
   | "editor";
+
+type PendingDelete =
+  | { kind: "column"; colId: string; label: string }
+  | { kind: "block"; colId: string; blockId: string; label: string };
 
 interface SyntaxListItem {
   id: string;
@@ -279,6 +283,7 @@ function BlockEditor({
 }) {
   const [expanded, setExpanded] = useState(true);
   const dragControls = useDragControls();
+  const shouldReduceMotion = useReducedMotion();
 
   const set = useCallback(
     <K extends keyof Block>(key: K, value: Block[K]) => {
@@ -316,6 +321,7 @@ function BlockEditor({
       value={block.id}
       dragListener={false}
       dragControls={dragControls}
+      layout="position"
       className={`${styles.blockEditor} ${incomplete ? styles.incomplete : ""}`}
       style={{ position: "relative" }}
     >
@@ -331,15 +337,12 @@ function BlockEditor({
         </button>
         <button
           type="button"
-          className={styles.expandBtn}
+          className={`${styles.expandBtn} ${expanded ? styles.expandBtnOpen : ""}`}
           onClick={() => setExpanded((e) => !e)}
           aria-label={expanded ? "Collapse" : "Expand"}
+          aria-expanded={expanded}
         >
-          <i
-            className={
-              expanded ? "ri-arrow-down-s-line" : "ri-arrow-right-s-line"
-            }
-          />
+          <i className="ri-arrow-down-s-line" />
         </button>
 
         <span className={styles.blockIndex}>#{index + 1}</span>
@@ -363,7 +366,18 @@ function BlockEditor({
         </div>
       </div>
 
-      {expanded && (
+      <motion.div
+        initial={false}
+        animate={{ height: expanded ? "auto" : 0 }}
+        transition={
+          shouldReduceMotion
+            ? { duration: 0 }
+            : { duration: 0.36, ease: [0.4, 0, 0.2, 1] }
+        }
+        style={{ overflow: "hidden" }}
+        aria-hidden={!expanded}
+        inert={!expanded ? true : undefined}
+      >
         <div className={styles.blockBody}>
           <div className={styles.codeRow}>
             <div className={styles.fieldGroup} style={{ flex: 1 }}>
@@ -493,7 +507,7 @@ function BlockEditor({
             </div>
           </div>
         </div>
-      )}
+      </motion.div>
     </Reorder.Item>
   );
 }
@@ -880,6 +894,7 @@ export default function EditorPanel() {
   const [activeCol, setActiveCol] = useState<string>("");
   const [jsonPreview, setJsonPreview] = useState(false);
   const [languageInfoOpen, setLanguageInfoOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [saving, setSaving] = useState(false);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -1002,6 +1017,7 @@ export default function EditorPanel() {
     setJsonPreview(false);
     setSaveStatus(null);
     setLanguageInfoOpen(false);
+    setPendingDelete(null);
     setLookupError(null);
     setLookupLoading(false);
     setDeleteTarget(null);
@@ -1696,6 +1712,75 @@ export default function EditorPanel() {
         </div>
       )}
 
+      {pendingDelete && (
+        <div
+          className={styles.infoEditorBackdrop}
+          onClick={() => setPendingDelete(null)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setPendingDelete(null);
+          }}
+        >
+          <section
+            className={styles.confirmModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className={styles.infoEditorHeader}>
+              <div>
+                <h2 id="confirm-delete-title">
+                  Delete {pendingDelete.kind === "column" ? "column" : "box"}?
+                </h2>
+                <p>
+                  {pendingDelete.kind === "column"
+                    ? "This removes the column and all boxes inside it."
+                    : "This removes the box and its explanation from this column."}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.infoEditorClose}
+                onClick={() => setPendingDelete(null)}
+                aria-label="Close"
+              >
+                <i className="ri-close-line" />
+              </button>
+            </header>
+
+            <div className={styles.confirmModalBody}>
+              Are you sure you want to delete{" "}
+              <strong>{pendingDelete.label}</strong>?
+            </div>
+
+            <footer className={styles.confirmModalFooter}>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnGhost}`}
+                onClick={() => setPendingDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnDanger}`}
+                onClick={() => {
+                  if (pendingDelete.kind === "column") {
+                    removeColumn(pendingDelete.colId);
+                  } else {
+                    removeBlock(pendingDelete.colId, pendingDelete.blockId);
+                  }
+                  setPendingDelete(null);
+                }}
+              >
+                <i className="ri-delete-bin-line" />
+                Delete
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
+
       <div className={styles.body}>
         <aside className={styles.sidebar}>
           <div className={styles.sideHead}>
@@ -1723,7 +1808,13 @@ export default function EditorPanel() {
                 active={activeCol === column.id}
                 canRemove={columns.length > 1}
                 onSelect={() => setActiveCol(column.id)}
-                onRemove={() => removeColumn(column.id)}
+                onRemove={() =>
+                  setPendingDelete({
+                    kind: "column",
+                    colId: column.id,
+                    label: column.title.trim() || `Column #${column.number}`,
+                  })
+                }
               />
             ))}
           </Reorder.Group>
@@ -1777,7 +1868,14 @@ export default function EditorPanel() {
                     onChange={(updated) =>
                       updateBlock(activeCol, block.id, updated)
                     }
-                    onRemove={() => removeBlock(activeCol, block.id)}
+                    onRemove={() =>
+                      setPendingDelete({
+                        kind: "block",
+                        colId: activeCol,
+                        blockId: block.id,
+                        label: block.title.trim() || `Block #${i + 1}`,
+                      })
+                    }
                   />
                 ))}
               </Reorder.Group>

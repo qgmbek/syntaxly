@@ -298,14 +298,24 @@
   background: #c62828;
 }
 
-.btnDanger:hover {
+.btnDanger::before {
   background: #a91f1f;
+}
+
+.btnDanger:hover {
+  color: #fff;
 }
 
 .btnDanger:disabled,
 .confirmActions .btn:disabled {
   opacity: 0.55;
   cursor: wait;
+  transform: none;
+}
+
+.btnDanger:disabled::before,
+.confirmActions .btn:disabled::before {
+  display: none;
 }
 
 .successIcon {
@@ -406,6 +416,9 @@
 
 .btn {
   all: unset;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -413,12 +426,35 @@
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
   border-radius: 999px;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
+    color 0.26s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 45% 45% 0 0;
+  transform: translateY(101%);
+  transition:
+    transform 0.48s var(--ease),
+    border-radius 0.48s var(--ease);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:hover::before {
+  border-radius: 0;
+  transform: translateY(0);
 }
 
 .btnPrimary {
@@ -426,22 +462,22 @@
   background: var(--black);
 }
 
+.btnPrimary::before {
+  background: var(--primary);
+}
+
 .btnPrimary:hover {
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  color: var(--black);
 }
 
 .btnPrimary:disabled {
   opacity: 0.6;
   cursor: wait;
+  transform: none;
 }
 
-.topbar .btnGhost {
-  color: var(--black);
-  background: rgba(255, 255, 255, 0.4);
-}
-
-.topbar .btnGhost:hover {
-  background: var(--paper-2);
+.btnPrimary:disabled::before {
+  display: none;
 }
 
 .btnGhost {
@@ -449,9 +485,25 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.btnGhost::before {
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .btnGhost:hover {
   color: var(--primary);
-  background: rgba(255, 255, 255, 0.14);
+}
+
+.topbar .btnGhost {
+  color: var(--black);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.topbar .btnGhost::before {
+  background: var(--paper-2);
+}
+
+.topbar .btnGhost:hover {
+  color: var(--black);
 }
 
 .toast {
@@ -560,6 +612,45 @@
 
 .infoEditorClose:hover {
   color: var(--secondary);
+}
+
+.confirmModal {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  overflow: hidden;
+  color: var(--black);
+  background: var(--column-block-bg);
+  border-radius: 24px;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+.confirmModalBody {
+  padding: 22px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--black);
+}
+
+.confirmModalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 22px 20px;
+}
+
+.confirmModal .btnGhost {
+  color: var(--black);
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.confirmModal .btnGhost::before {
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.confirmModal .btnGhost:hover {
+  color: var(--black);
 }
 
 .infoEditorGrid {
@@ -833,6 +924,16 @@
   font-size: 22px;
   color: var(--black);
   cursor: pointer;
+}
+
+.expandBtn i {
+  display: block;
+  transform: rotate(-90deg);
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.expandBtnOpen i {
+  transform: rotate(0deg);
 }
 
 .expandBtn:hover {
@@ -1241,7 +1342,10 @@
   .backBtn,
   .nameInput,
   .colTitleInput,
-  .inlineTitle {
+  .inlineTitle,
+  .expandBtn i,
+  .btn,
+  .btn::before {
     transition: none;
   }
 }

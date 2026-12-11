@@ -1,5 +1,7 @@
 .card {
   position: absolute;
+  user-select: none;
+  -webkit-user-select: none;
   z-index: 1;
   right: max(4vw, 32px);
   bottom: 56px;

@@ -24,7 +24,7 @@ const LINES = [
     tone: "#ffd84d",
   },
   {
-    statement: "No account. No newsletter. No cookie banner",
+    statement: "No account. No newsletter",
     fine: "There is genuinely nothing to sign up for.",
     tag: "zero forms",
     tone: "#ff7ab8",

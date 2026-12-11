@@ -225,12 +225,6 @@ export default function BentoCards() {
 
           <div className={styles.cardContent}>
             <h3 className={styles.cardTitle}>
-              <div className={styles.iconContainer}>
-                <i
-                  className={`ri-time-line ${styles.icon}`}
-                  style={{ fontSize: 30, fontWeight: "normal" }}
-                />
-              </div>
               Built for Instant Recall
             </h3>
 
@@ -319,12 +313,6 @@ export default function BentoCards() {
           <div className={styles.cardContent}>
             <h3 className={styles.cardTitle}>
               Single Page Execution
-              <div className={styles.iconContainer}>
-                <i
-                  className={`ri-grid-line ${styles.icon}`}
-                  style={{ fontSize: 30, fontWeight: "normal" }}
-                />
-              </div>
             </h3>
 
             <p className={styles.cardDescription}>

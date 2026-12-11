@@ -323,10 +323,6 @@
   animation-duration: 40s;
 }
 
-.ribbons:hover .track {
-  animation-play-state: paused;
-}
-
 .group {
   display: flex;
   flex: none;

@@ -290,9 +290,11 @@ export default function Footer() {
         className={styles.toTop}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       >
-        <HandwrittenText text="back to top" delay={620} duration={1450} />
+        <span className={styles.toTopLabel}>
+          <HandwrittenText text="back to top" delay={620} duration={1450} />
+          <Underline draw={false} className={styles.toTopLine} />
+        </span>
         <HandwrittenArrow className={styles.toTopArrow} delay={1950} />
-        <Underline sweep hover className={styles.toTopLine} />
       </button>
 
       <div className={styles.bottom}>

@@ -43,6 +43,7 @@ import {
 } from "../../../app/ui/HandDrawn";
 
 interface Block {
+  id?: string;
   title: string;
   code: string;
   language?: string;
@@ -198,7 +199,7 @@ function Column({
       <div className={styles.meta}>
         <div className={styles.number}>{data.number}</div>
         <div className={styles.countBadge}>{data.blocks.length}</div>
-        <div className={styles.title}>{data.title}</div>
+        {data.title?.trim() && <div className={styles.title}>{data.title}</div>}
         <div className={styles.blockCount}>Blocks: {data.blocks.length}</div>
         <HeadIcon
           className={styles.headDoodle}
@@ -216,7 +217,7 @@ function Column({
           const slot = slots[i];
 
           return (
-            <Fragment key={block.title}>
+            <Fragment key={block.id || `${i}-${block.title}`}>
               <div
                 className={`${styles.block} ${activeBlockIndex === i ? styles.blockActive : ""}`}
                 style={{ "--i": Math.min(i, 7) } as CSSProperties}
@@ -234,15 +235,21 @@ function Column({
                     : onBlockClick?.(block, i))
                 }
               >
-                <div className={styles.blockTitle} style={{ fontSize: scaledFont }}>
-                  {block.title}
-                </div>
-                <CopyButton text={block.code} />
-                <CodeBlock
-                  code={block.code}
-                  language={block.language ?? "tsx"}
-                  fontSize={scaledFont}
-                />
+                {block.title?.trim() && (
+                  <div className={styles.blockTitle} style={{ fontSize: scaledFont }}>
+                    {block.title}
+                  </div>
+                )}
+                {block.code?.trim() && (
+                  <>
+                    <CopyButton text={block.code} />
+                    <CodeBlock
+                      code={block.code}
+                      language={block.language || "tsx"}
+                      fontSize={scaledFont}
+                    />
+                  </>
+                )}
               </div>
 
               {slot && (

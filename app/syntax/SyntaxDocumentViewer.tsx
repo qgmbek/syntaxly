@@ -44,21 +44,21 @@ function getLanguageInfo(document: SyntaxDocument): LanguageInfoData {
   return document.languageInfo ?? {
     name: document.name,
     tagline: "",
-    description: "Metadata has not been added for this language yet.",
-    category: "Language or framework",
-    createdBy: "—",
-    yearCreated: 0,
-    latestVersion: "—",
-    license: "—",
-    website: "—",
-    githubStars: "—",
-    weeklyDownloads: "—",
+    description: "",
+    category: "",
+    createdBy: "",
+    yearCreated: null,
+    latestVersion: "",
+    license: "",
+    website: "",
+    githubStars: "",
+    weeklyDownloads: "",
     usedBy: [],
     keyFeatures: [],
-    history: "—",
+    history: "",
     useCases: [],
-    popularityRank: "—",
-    ecosystem: "—",
+    popularityRank: "",
+    ecosystem: "",
   };
 }
 
@@ -616,6 +616,17 @@ export default function SyntaxDocumentViewer({
         </div>
       )}
 
+      <div
+        className={styles.languageInfoWrap}
+        data-open={languageInfoOpen}
+      >
+        <LanguageInfoColumn
+          data={languageInfoOpen ? languageInfo : null}
+          contributors={document.contributors}
+          onClose={closeLanguageInfo}
+        />
+      </div>
+
       <div className={styles.mainbar} ref={mainbarRef}>
         {COLUMNS.map((col, colIndex) => (
           <div
@@ -654,17 +665,6 @@ export default function SyntaxDocumentViewer({
             <p>No unique blocks found.</p>
           </div>
         )}
-      </div>
-
-      <div
-        className={styles.languageInfoWrap}
-        data-open={languageInfoOpen}
-      >
-        <LanguageInfoColumn
-          data={languageInfoOpen ? languageInfo : null}
-          contributors={document.contributors}
-          onClose={closeLanguageInfo}
-        />
       </div>
 
       {!focusMode && !isMobile && (

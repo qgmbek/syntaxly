@@ -99,6 +99,44 @@ function LanguageInfoColumn({
   const seed = rendered ? seedOf(rendered.name) : 0;
   const Doodle = DOODLES[seed % DOODLES.length];
 
+  const stats = rendered
+    ? [
+        rendered.githubStars?.trim()
+          ? { value: rendered.githubStars, label: "GitHub Stars" }
+          : null,
+        rendered.weeklyDownloads?.trim()
+          ? { value: rendered.weeklyDownloads, label: "Weekly Downloads" }
+          : null,
+        rendered.popularityRank?.trim()
+          ? { value: rendered.popularityRank, label: "Popularity" }
+          : null,
+        rendered.yearCreated && rendered.yearCreated > 0
+          ? { value: String(rendered.yearCreated), label: "Created" }
+          : null,
+      ].filter((s): s is { value: string; label: string } => Boolean(s))
+    : [];
+
+  const infoRows = rendered
+    ? [
+        rendered.createdBy?.trim()
+          ? { label: "Created by", value: rendered.createdBy }
+          : null,
+        rendered.latestVersion?.trim()
+          ? { label: "Latest Version", value: rendered.latestVersion }
+          : null,
+        rendered.license?.trim()
+          ? { label: "License", value: rendered.license }
+          : null,
+        rendered.website?.trim()
+          ? { label: "Website", value: rendered.website }
+          : null,
+      ].filter((r): r is { label: string; value: string } => Boolean(r))
+    : [];
+
+  const useCases = rendered?.useCases?.filter((item) => item.trim()) ?? [];
+  const keyFeatures = rendered?.keyFeatures?.filter((item) => item.trim()) ?? [];
+  const usedBy = rendered?.usedBy?.filter((item) => item.trim()) ?? [];
+
   return (
     <div
       className={`${styles.wrapper} ${visible ? styles.open : ""}`}
@@ -107,11 +145,13 @@ function LanguageInfoColumn({
       <div className={styles.column}>
         <div className={styles.header}>
           <div className={styles.headerContent} key={`header-${session}`}>
-            <div className={styles.categoryBadge}>
-              {rendered?.category ?? ""}
-            </div>
+            {rendered?.category?.trim() && (
+              <div className={styles.categoryBadge}>{rendered.category}</div>
+            )}
             <div className={styles.headerName}>{rendered?.name ?? ""}</div>
-            <div className={styles.tagline}>{rendered?.tagline ?? ""}</div>
+            {rendered?.tagline?.trim() && (
+              <div className={styles.tagline}>{rendered.tagline}</div>
+            )}
           </div>
 
           {rendered && (
@@ -141,99 +181,103 @@ function LanguageInfoColumn({
         >
           {rendered && (
             <div key={session}>
-              <section className={styles.section} style={group(0)}>
-                <div className={styles.sectionLabel}>what it is</div>
-                <p className={styles.sectionText}>{rendered.description}</p>
-              </section>
+              {rendered.description?.trim() && (
+                <section className={styles.section} style={group(0)}>
+                  <div className={styles.sectionLabel}>what it is</div>
+                  <p className={styles.sectionText}>{rendered.description}</p>
+                </section>
+              )}
 
-              <section className={styles.section} style={group(1)}>
-                <div className={styles.sectionLabel}>history</div>
-                <p className={styles.sectionText}>{rendered.history}</p>
-              </section>
+              {rendered.history?.trim() && (
+                <section className={styles.section} style={group(1)}>
+                  <div className={styles.sectionLabel}>history</div>
+                  <p className={styles.sectionText}>{rendered.history}</p>
+                </section>
+              )}
 
-              <div className={styles.statsGrid} style={group(2)}>
-                <div className={styles.statCard} style={item(0)}>
-                  <div className={styles.statValue}>{rendered.githubStars}</div>
-                  <div className={styles.statLabel}>GitHub Stars</div>
-                </div>
-                <div className={styles.statCard} style={item(1)}>
-                  <div className={styles.statValue}>
-                    {rendered.weeklyDownloads}
-                  </div>
-                  <div className={styles.statLabel}>Weekly Downloads</div>
-                </div>
-                <div className={styles.statCard} style={item(2)}>
-                  <div className={styles.statValue}>
-                    {rendered.popularityRank}
-                  </div>
-                  <div className={styles.statLabel}>Popularity</div>
-                </div>
-                <div className={styles.statCard} style={item(3)}>
-                  <div className={styles.statValue}>
-                    {rendered.yearCreated || "—"}
-                  </div>
-                  <div className={styles.statLabel}>Created</div>
-                </div>
-              </div>
-
-              <div className={styles.infoGrid} style={group(3)}>
-                <div className={styles.infoRow} style={item(0)}>
-                  <span className={styles.infoLabel}>Created by</span>
-                  <span className={styles.infoValue}>{rendered.createdBy}</span>
-                </div>
-                <div className={styles.infoRow} style={item(1)}>
-                  <span className={styles.infoLabel}>Latest Version</span>
-                  <span className={styles.infoValue}>
-                    {rendered.latestVersion}
-                  </span>
-                </div>
-                <div className={styles.infoRow} style={item(2)}>
-                  <span className={styles.infoLabel}>License</span>
-                  <span className={styles.infoValue}>{rendered.license}</span>
-                </div>
-                <div className={styles.infoRow} style={item(3)}>
-                  <span className={styles.infoLabel}>Website</span>
-                  <span className={styles.infoValue}>{rendered.website}</span>
-                </div>
-              </div>
-
-              <section className={styles.section} style={group(4)}>
-                <div className={styles.sectionLabel}>when to use it</div>
-                <ul className={styles.list}>
-                  {rendered.useCases.map((useCase, i) => (
-                    <li key={i} className={styles.listItem} style={item(i)}>
-                      {useCase}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className={styles.section} style={group(5)}>
-                <div className={styles.sectionLabel}>key features</div>
-                <div className={styles.tagList}>
-                  {rendered.keyFeatures.map((feature, i) => (
-                    <span key={i} className={styles.featureTag} style={item(i)}>
-                      {feature}
-                    </span>
+              {stats.length > 0 && (
+                <div className={styles.statsGrid} style={group(2)}>
+                  {stats.map((stat, i) => (
+                    <div
+                      key={stat.label}
+                      className={styles.statCard}
+                      style={item(i)}
+                    >
+                      <div className={styles.statValue}>{stat.value}</div>
+                      <div className={styles.statLabel}>{stat.label}</div>
+                    </div>
                   ))}
                 </div>
-              </section>
+              )}
 
-              <section className={styles.section} style={group(6)}>
-                <div className={styles.sectionLabel}>used by</div>
-                <div className={styles.tagList}>
-                  {rendered.usedBy.map((company, i) => (
-                    <span key={i} className={styles.companyTag} style={item(i)}>
-                      {company}
-                    </span>
+              {infoRows.length > 0 && (
+                <div className={styles.infoGrid} style={group(3)}>
+                  {infoRows.map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={styles.infoRow}
+                      style={item(i)}
+                    >
+                      <span className={styles.infoLabel}>{row.label}</span>
+                      <span className={styles.infoValue}>{row.value}</span>
+                    </div>
                   ))}
                 </div>
-              </section>
+              )}
 
-              <section className={styles.section} style={group(7)}>
-                <div className={styles.sectionLabel}>ecosystem</div>
-                <p className={styles.sectionText}>{rendered.ecosystem}</p>
-              </section>
+              {useCases.length > 0 && (
+                <section className={styles.section} style={group(4)}>
+                  <div className={styles.sectionLabel}>when to use it</div>
+                  <ul className={styles.list}>
+                    {useCases.map((useCase, i) => (
+                      <li key={i} className={styles.listItem} style={item(i)}>
+                        {useCase}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {keyFeatures.length > 0 && (
+                <section className={styles.section} style={group(5)}>
+                  <div className={styles.sectionLabel}>key features</div>
+                  <div className={styles.tagList}>
+                    {keyFeatures.map((feature, i) => (
+                      <span
+                        key={i}
+                        className={styles.featureTag}
+                        style={item(i)}
+                      >
+                        {feature}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {usedBy.length > 0 && (
+                <section className={styles.section} style={group(6)}>
+                  <div className={styles.sectionLabel}>used by</div>
+                  <div className={styles.tagList}>
+                    {usedBy.map((company, i) => (
+                      <span
+                        key={i}
+                        className={styles.companyTag}
+                        style={item(i)}
+                      >
+                        {company}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {rendered.ecosystem?.trim() && (
+                <section className={styles.section} style={group(7)}>
+                  <div className={styles.sectionLabel}>ecosystem</div>
+                  <p className={styles.sectionText}>{rendered.ecosystem}</p>
+                </section>
+              )}
 
               {contributors.length > 0 && (
                 <section className={styles.section} style={group(8)}>

@@ -161,22 +161,28 @@ function ExplanationColumn({
         >
           {rendered && (
             <div key={session}>
-              <section className={styles.section} style={at(0)}>
-                <div className={styles.sectionLabel}>what it is</div>
-                <p className={styles.sectionText}>{rendered.what}</p>
-              </section>
+              {rendered.what?.trim() && (
+                <section className={styles.section} style={at(0)}>
+                  <div className={styles.sectionLabel}>what it is</div>
+                  <p className={styles.sectionText}>{rendered.what}</p>
+                </section>
+              )}
 
-              <section className={styles.section} style={at(1)}>
-                <div className={styles.sectionLabel}>how it works</div>
-                <p className={styles.sectionText}>{rendered.how}</p>
-              </section>
+              {rendered.how?.trim() && (
+                <section className={styles.section} style={at(1)}>
+                  <div className={styles.sectionLabel}>how it works</div>
+                  <p className={styles.sectionText}>{rendered.how}</p>
+                </section>
+              )}
 
-              <section className={styles.section} style={at(2)}>
-                <div className={styles.sectionLabel}>example</div>
-                <pre className={styles.codeBlock}>{rendered.example}</pre>
-              </section>
+              {rendered.example?.trim() && (
+                <section className={styles.section} style={at(2)}>
+                  <div className={styles.sectionLabel}>example</div>
+                  <pre className={styles.codeBlock}>{rendered.example}</pre>
+                </section>
+              )}
 
-              {rendered.tip && (
+              {rendered.tip?.trim() && (
                 <section
                   className={`${styles.section} ${styles.tipSection}`}
                   style={at(3)}
@@ -186,11 +192,11 @@ function ExplanationColumn({
                 </section>
               )}
 
-              {(rendered.version ||
+              {(rendered.version?.trim() ||
                 rendered.difficulty ||
                 rendered.memoryUsage != null) && (
                 <div className={styles.metaGroup} style={at(4)}>
-                  {rendered.version && (
+                  {rendered.version?.trim() && (
                     <div className={styles.metaRow}>
                       <span className={styles.metaLabel}>Version</span>
                       <span className={styles.metaValue}>

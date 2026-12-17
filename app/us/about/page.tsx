@@ -375,6 +375,14 @@ export default function About() {
           data-reveal
           style={at(0.1, 36)}
         >
+          <span
+            className={`${styles.hint} ${touched ? styles.hintGone : ""}`}
+            aria-hidden="true"
+          >
+            <HandwrittenArrow className={styles.hintArrow} delay={2250} />
+            <HandwrittenText text="try the tabs" delay={1000} duration={1350} />
+          </span>
+
           <div className={styles.tabs} role="tablist">
             {ORDER.map((f, i) => (
               <button
@@ -412,14 +420,6 @@ export default function About() {
 
           <div className={styles.panelFoot}>
             <span>useEffect · React</span>
-
-            <span
-              className={`${styles.hint} ${touched ? styles.hintGone : ""}`}
-              aria-hidden="true"
-            >
-              <HandwrittenArrow className={styles.hintArrow} delay={2250} />
-              <HandwrittenText text="try the tabs" delay={1000} duration={1350} />
-            </span>
           </div>
         </div>
       </section>

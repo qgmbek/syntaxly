@@ -3,45 +3,16 @@ import {
   databaseErrorResponse,
   getDatabase,
 } from "../../../lib/mongodb.js";
-import { hasAdminPermission } from "../../../lib/admin-auth.js";
+import { getAdminSession } from "../../../lib/admin-auth.js";
+import { calculateMeritDelta, ensureDocumentIds } from "../../../lib/merit.js";
+import { applyEditorMerit, enrichContributors } from "../../../lib/merit-store.js";
+import {
+  escapeRegex,
+  isLanguageInfo,
+  sanitizeColumnsForStorage,
+} from "../../../lib/syntax-validation.js";
 
 export const runtime = "nodejs";
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function isLanguageInfo(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-
-  const stringFields = [
-    "name",
-    "tagline",
-    "description",
-    "category",
-    "createdBy",
-    "latestVersion",
-    "license",
-    "website",
-    "githubStars",
-    "weeklyDownloads",
-    "history",
-    "popularityRank",
-    "ecosystem",
-  ];
-
-  return (
-    stringFields.every((field) => typeof value[field] === "string") &&
-    Number.isInteger(value.yearCreated) &&
-    value.yearCreated >= 0 &&
-    value.yearCreated <= 9999 &&
-    ["usedBy", "keyFeatures", "useCases"].every(
-      (field) =>
-        Array.isArray(value[field]) &&
-        value[field].every((item) => typeof item === "string"),
-    )
-  );
-}
 
 function parseSyntaxId(id) {
   return /^[a-f\d]{24}$/i.test(id) ? new ObjectId(id) : null;
@@ -55,7 +26,8 @@ export async function GET(_request, { params }) {
   }
 
   try {
-    const document = await (await getDatabase())
+    const db = await getDatabase();
+    const document = await db
       .collection("syntaxes")
       .findOne({ _id: objectId });
 
@@ -63,8 +35,13 @@ export async function GET(_request, { params }) {
       return Response.json({ error: "Syntax document not found" }, { status: 404 });
     }
 
-    const { _id, ...syntax } = document;
-    return Response.json({ id: _id.toString(), ...syntax });
+    const { _id, contributors, ...syntax } = document;
+    const enrichedContributors = await enrichContributors(db, contributors);
+    return Response.json({
+      id: _id.toString(),
+      ...syntax,
+      contributors: enrichedContributors,
+    });
   } catch (error) {
     console.error("GET /api/syntax/[id] failed");
     return databaseErrorResponse(error);
@@ -72,7 +49,8 @@ export async function GET(_request, { params }) {
 }
 
 async function updateSyntaxDocument(request, { params }) {
-  if (!hasAdminPermission(request)) {
+  const session = getAdminSession(request);
+  if (!session) {
     return Response.json({ error: "Admin authentication required" }, { status: 401 });
   }
 
@@ -112,8 +90,12 @@ async function updateSyntaxDocument(request, { params }) {
   }
 
   try {
-    const syntaxes = (await getDatabase()).collection("syntaxes");
-    const current = await syntaxes.findOne({ _id: objectId }, { projection: { _id: 1 } });
+    const db = await getDatabase();
+    const syntaxes = db.collection("syntaxes");
+    const current = await syntaxes.findOne(
+      { _id: objectId },
+      { projection: { columns: 1, languageInfo: 1, contributors: 1 } },
+    );
 
     if (!current) {
       return Response.json({ error: "Syntax document not found" }, { status: 404 });
@@ -131,9 +113,22 @@ async function updateSyntaxDocument(request, { params }) {
       );
     }
 
+    const nextColumns = ensureDocumentIds(sanitizeColumnsForStorage(payload.columns));
+    const delta = calculateMeritDelta(current, {
+      columns: nextColumns,
+      languageInfo: payload.languageInfo || null,
+    });
+    const { admin, contributors } = await applyEditorMerit(
+      db,
+      session.id,
+      delta,
+      current.contributors,
+    );
+
     const update = {
       name,
-      columns: payload.columns,
+      columns: nextColumns,
+      contributors,
       updatedAt: new Date(),
       ...(payload.languageInfo ? { languageInfo: payload.languageInfo } : {}),
     };
@@ -146,7 +141,12 @@ async function updateSyntaxDocument(request, { params }) {
       return Response.json({ error: "Syntax document not found" }, { status: 404 });
     }
 
-    return Response.json({ message: `"${name}" updated` });
+    return Response.json({
+      message: `"${name}" updated`,
+      columns: nextColumns,
+      merit: delta,
+      admin,
+    });
   } catch (error) {
     console.error("PUT /api/syntax/[id] failed");
     return databaseErrorResponse(error);
@@ -162,8 +162,15 @@ export async function PATCH(request, context) {
 }
 
 export async function DELETE(request, { params }) {
-  if (!hasAdminPermission(request)) {
+  const session = getAdminSession(request);
+  if (!session) {
     return Response.json({ error: "Admin authentication required" }, { status: 401 });
+  }
+  if (session.permission !== "ULTIMATE") {
+    return Response.json(
+      { error: "Only ultimate admins can delete whole syntax documents" },
+      { status: 403 },
+    );
   }
 
   const { id } = await params;

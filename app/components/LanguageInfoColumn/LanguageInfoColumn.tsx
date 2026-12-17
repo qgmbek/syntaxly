@@ -17,13 +17,15 @@ import {
   SleepyMoon,
 } from "../../../app/ui/HandDrawn";
 
+import type { DocumentContributor } from "../../lib/syntax";
+
 export interface LanguageInfoData {
   name: string;
   tagline: string;
   description: string;
   category: string;
   createdBy: string;
-  yearCreated: number;
+  yearCreated?: number | null;
   latestVersion: string;
   license: string;
   website: string;
@@ -39,6 +41,7 @@ export interface LanguageInfoData {
 
 interface LanguageInfoColumnProps {
   data: LanguageInfoData | null;
+  contributors?: DocumentContributor[];
   onClose: () => void;
 }
 
@@ -72,6 +75,7 @@ const item = (k: number) => ({ "--k": k }) as CSSProperties;
 
 function LanguageInfoColumn({
   data,
+  contributors = [],
   onClose,
 }: LanguageInfoColumnProps) {
   const [visible, setVisible] = useState(false);
@@ -230,6 +234,38 @@ function LanguageInfoColumn({
                 <div className={styles.sectionLabel}>ecosystem</div>
                 <p className={styles.sectionText}>{rendered.ecosystem}</p>
               </section>
+
+              {contributors.length > 0 && (
+                <section className={styles.section} style={group(8)}>
+                  <div className={styles.sectionLabel}>contributors</div>
+                  <div className={styles.contributorList}>
+                    {contributors.map((contributor, i) => (
+                      <div
+                        key={contributor.adminId || `${contributor.name}-${i}`}
+                        className={styles.contributorCard}
+                        style={item(i)}
+                      >
+                        <div className={styles.contributorTop}>
+                          <span className={styles.contributorName}>
+                            {contributor.name}
+                          </span>
+                          <span className={styles.contributorLevel}>
+                            {contributor.level?.name ?? "Beginner"}
+                          </span>
+                        </div>
+                        <div className={styles.contributorMeta}>
+                          <span>+{contributor.points.toLocaleString()} pts here</span>
+                          <span>
+                            {contributor.columnsAdded ?? 0} cols ·{" "}
+                            {contributor.boxesAdded ?? 0} boxes ·{" "}
+                            {contributor.fieldsFilled ?? 0} fields
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </div>

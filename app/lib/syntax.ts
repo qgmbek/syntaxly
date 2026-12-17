@@ -10,9 +10,27 @@ export interface SyntaxSummary {
   updatedAt: string;
 }
 
+export interface DocumentContributor {
+  adminId: string;
+  name: string;
+  permission?: "ULTIMATE" | "EDITOR";
+  points: number;
+  level?: {
+    name: string;
+    minPoints: number;
+    nextPoints: number | null;
+    progress: number;
+  };
+  columnsAdded?: number;
+  boxesAdded?: number;
+  fieldsFilled?: number;
+  charsAdded?: number;
+}
+
 export interface SyntaxDocument extends SyntaxSummary {
   columns: ColumnData[];
   languageInfo?: LanguageInfoData;
+  contributors?: DocumentContributor[];
 }
 
 async function getJson<T>(url: string): Promise<T> {

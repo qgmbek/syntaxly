@@ -12,8 +12,8 @@ interface ExplanationData {
   example: string;
   tip: string;
   version: string;
-  difficulty: "beginner" | "intermediate" | "advanced";
-  memoryUsage: number;
+  difficulty: "beginner" | "intermediate" | "advanced" | "";
+  memoryUsage: number | null;
 }
 
 interface Block {
@@ -32,6 +32,58 @@ interface Column {
   blocks: Block[];
 }
 
+interface EditorLevelInfo {
+  name: string;
+  minPoints: number;
+  nextPoints: number | null;
+  progress: number;
+}
+
+interface AdminStats {
+  columnsAdded?: number;
+  boxesAdded?: number;
+  fieldsFilled?: number;
+  charsAdded?: number;
+  deletions?: number;
+  typoUpdates?: number;
+  shortWordUpdates?: number;
+}
+
+interface AdminProfile {
+  id: string;
+  name: string;
+  permission: "ULTIMATE" | "EDITOR";
+  meritPoints: number;
+  level: EditorLevelInfo;
+  stats: AdminStats;
+}
+
+interface MeritDelta {
+  points: number;
+  columnsAdded: number;
+  boxesAdded: number;
+  fieldsFilled: number;
+  charsAdded: number;
+  deletions: number;
+  typoUpdates: number;
+  shortWordUpdates: number;
+}
+
+function formatMeritFeedback(baseMessage: string, merit?: MeritDelta | null): string {
+  if (!merit) return baseMessage;
+
+  const parts: string[] = [];
+  if (merit.columnsAdded > 0) parts.push(`${merit.columnsAdded} col`);
+  if (merit.boxesAdded > 0) parts.push(`${merit.boxesAdded} box`);
+  if (merit.fieldsFilled > 0) parts.push(`${merit.fieldsFilled} field${merit.fieldsFilled === 1 ? "" : "s"}`);
+  if (merit.charsAdded > 0) parts.push(`${merit.charsAdded} chars`);
+  if (merit.deletions > 0) parts.push(`${merit.deletions} del`);
+
+  const sign = merit.points > 0 ? "+" : "";
+  const detail = parts.length ? ` (${parts.join(", ")})` : "";
+  return `${baseMessage} ${sign}${merit.points} merit pts${detail}`;
+}
+
 interface SyntaxDocument {
   id?: string;
   name: string;
@@ -45,7 +97,7 @@ const emptyLanguageInfo = (name: string): LanguageInfoData => ({
   description: "",
   category: "",
   createdBy: "",
-  yearCreated: 0,
+  yearCreated: null,
   latestVersion: "",
   license: "",
   website: "",
@@ -60,7 +112,10 @@ const emptyLanguageInfo = (name: string): LanguageInfoData => ({
 });
 
 let nextId = 1;
-const uid = () => `id-${nextId++}-${Date.now()}`;
+const uid = (prefix = "id") =>
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? `${prefix}-${crypto.randomUUID()}`
+    : `${prefix}-${nextId++}-${Date.now()}`;
 
 const emptyExplanation = (blockTitle: string): ExplanationData => ({
   blockTitle,
@@ -69,24 +124,24 @@ const emptyExplanation = (blockTitle: string): ExplanationData => ({
   example: "",
   tip: "",
   version: "",
-  difficulty: "beginner",
-  memoryUsage: 0,
+  difficulty: "",
+  memoryUsage: null,
 });
 
 const emptyBlock = (): Block => {
-  const id = uid();
+  const id = uid("blk");
   return {
     id,
     title: "",
     code: "",
-    language: "js",
+    language: "",
     unique: false,
     explanation: emptyExplanation(""),
   };
 };
 
 const emptyColumn = (number: number): Column => ({
-  id: uid(),
+  id: uid("col"),
   number,
   title: "",
   blocks: [emptyBlock()],
@@ -142,30 +197,43 @@ function normalizeSyntaxDocument(value: Record<string, unknown>): SyntaxDocument
           : {};
       const difficulty = rawExplanation.difficulty;
 
+      const blockId =
+        typeof block.id === "string" && block.id.trim()
+          ? block.id.trim()
+          : uid("blk");
+
       return {
-        id: uid(),
+        id: blockId,
         title: blockTitle,
         code: typeof block.code === "string" ? block.code : "",
-        language: typeof block.language === "string" ? block.language : "js",
+        language: typeof block.language === "string" ? block.language : "",
         unique: block.unique === true,
         explanation: {
           ...emptyExplanation(blockTitle),
           ...rawExplanation,
           blockTitle,
           difficulty:
-            difficulty === "intermediate" || difficulty === "advanced"
+            difficulty === "beginner" ||
+            difficulty === "intermediate" ||
+            difficulty === "advanced"
               ? difficulty
-              : "beginner",
+              : "",
           memoryUsage:
-            typeof rawExplanation.memoryUsage === "number"
+            typeof rawExplanation.memoryUsage === "number" &&
+            Number.isFinite(rawExplanation.memoryUsage)
               ? rawExplanation.memoryUsage
-              : 0,
+              : null,
         } as ExplanationData,
       };
     });
 
+    const columnId =
+      typeof column.id === "string" && column.id.trim()
+        ? column.id.trim()
+        : uid("col");
+
     return {
-      id: uid(),
+      id: columnId,
       number:
         typeof column.number === "number" && Number.isFinite(column.number)
           ? column.number
@@ -313,7 +381,11 @@ function BlockEditor({
     [block, onChange],
   );
 
-  const incomplete = !block.title.trim() || !block.code.trim();
+  const incomplete =
+    !block.title.trim() ||
+    !block.code.trim() ||
+    !block.explanation.what.trim() ||
+    !block.explanation.how.trim();
 
   return (
     <Reorder.Item
@@ -396,7 +468,7 @@ function BlockEditor({
               <label className={styles.label}>Language</label>
               <input
                 className={styles.input}
-                placeholder="js"
+                placeholder="e.g. js"
                 value={block.language}
                 onChange={(e) => set("language", e.target.value)}
               />
@@ -486,6 +558,7 @@ function BlockEditor({
                     )
                   }
                 >
+                  <option value="">Select difficulty…</option>
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
                   <option value="advanced">Advanced</option>
@@ -498,9 +571,13 @@ function BlockEditor({
                   className={styles.input}
                   type="number"
                   min={0}
-                  value={block.explanation.memoryUsage}
+                  placeholder="e.g. 8"
+                  value={block.explanation.memoryUsage ?? ""}
                   onChange={(e) =>
-                    setExpl("memoryUsage", Number(e.target.value))
+                    setExpl(
+                      "memoryUsage",
+                      e.target.value === "" ? null : Number(e.target.value),
+                    )
                   }
                 />
               </div>
@@ -513,12 +590,20 @@ function BlockEditor({
 }
 
 function ActionsScreen({
+  admin,
+  leaderboard,
   onSelect,
   onLogout,
 }: {
+  admin: AdminProfile | null;
+  leaderboard: AdminProfile[];
   onSelect: (action: "create" | "update" | "delete") => void;
   onLogout: () => void;
 }) {
+  const isUltimate = admin?.permission === "ULTIMATE";
+  const level = admin?.level;
+  const stats = admin?.stats || {};
+
   return (
     <div className={styles.actionsScreen}>
       <div className={styles.actionsHeader}>
@@ -527,6 +612,22 @@ function ActionsScreen({
         <p className={styles.actionsSubtitle}>
           Manage your syntax documents
         </p>
+        {admin && (
+          <div className={styles.profileBar}>
+            <span className={styles.profileName}>{admin.name}</span>
+            <span
+              className={`${styles.roleBadge} ${
+                isUltimate ? styles.roleUltimate : styles.roleEditor
+              }`}
+            >
+              {admin.permission}
+            </span>
+            <span className={styles.levelBadge}>
+              <i className="ri-award-line" />
+              {level?.name ?? "Beginner"} · {admin.meritPoints.toLocaleString()} pts
+            </span>
+          </div>
+        )}
         <button
           type="button"
           className={`${styles.btn} ${styles.btnGhost}`}
@@ -538,19 +639,21 @@ function ActionsScreen({
       </div>
 
       <div className={styles.actionsGrid}>
-        <button
-          type="button"
-          className={styles.actionCard}
-          onClick={() => onSelect("create")}
-        >
-          <div className={styles.actionIcon}>
-            <i className="ri-add-circle-line" />
-          </div>
-          <div className={styles.actionLabel}>Create</div>
-          <div className={styles.actionDesc}>
-            New language or framework syntax
-          </div>
-        </button>
+        {isUltimate && (
+          <button
+            type="button"
+            className={styles.actionCard}
+            onClick={() => onSelect("create")}
+          >
+            <div className={styles.actionIcon}>
+              <i className="ri-add-circle-line" />
+            </div>
+            <div className={styles.actionLabel}>Create</div>
+            <div className={styles.actionDesc}>
+              New language or framework syntax
+            </div>
+          </button>
+        )}
 
         <button
           type="button"
@@ -562,24 +665,107 @@ function ActionsScreen({
           </div>
           <div className={styles.actionLabel}>Update</div>
           <div className={styles.actionDesc}>
-            Edit an existing syntax document
+            {isUltimate
+              ? "Edit an existing syntax document"
+              : "Edit docs, columns & boxes"}
           </div>
         </button>
 
-        <button
-          type="button"
-          className={styles.actionCard}
-          onClick={() => onSelect("delete")}
-        >
-          <div className={styles.actionIcon}>
-            <i className="ri-delete-bin-line" />
-          </div>
-          <div className={styles.actionLabel}>Delete</div>
-          <div className={styles.actionDesc}>
-            Remove a syntax document
-          </div>
-        </button>
+        {isUltimate && (
+          <button
+            type="button"
+            className={styles.actionCard}
+            onClick={() => onSelect("delete")}
+          >
+            <div className={styles.actionIcon}>
+              <i className="ri-delete-bin-line" />
+            </div>
+            <div className={styles.actionLabel}>Delete</div>
+            <div className={styles.actionDesc}>
+              Remove a syntax document
+            </div>
+          </button>
+        )}
       </div>
+
+      {admin && (
+        <section className={styles.meritPanel} aria-label="Editor merit overview">
+          <div className={styles.meritSummaryCard}>
+            <div className={styles.meritSummaryHead}>
+              <div>
+                <div className={styles.meritEyebrow}>YOUR MERIT</div>
+                <div className={styles.meritPointsBig}>
+                  {admin.meritPoints.toLocaleString()} <span>pts</span>
+                </div>
+              </div>
+              <div className={styles.meritLevelPill}>{level?.name ?? "Beginner"}</div>
+            </div>
+
+            {level && level.nextPoints !== null && (
+              <div className={styles.meritProgressWrap}>
+                <div className={styles.meritProgressTrack}>
+                  <div
+                    className={styles.meritProgressFill}
+                    style={{ width: `${level.progress}%` }}
+                  />
+                </div>
+                <div className={styles.meritProgressMeta}>
+                  <span>{level.progress}% to next rank</span>
+                  <span>{level.nextPoints.toLocaleString()} pts</span>
+                </div>
+              </div>
+            )}
+
+            <div className={styles.meritStatsGrid}>
+              <div className={styles.meritStat}>
+                <strong>{stats.columnsAdded ?? 0}</strong>
+                <span>Columns</span>
+              </div>
+              <div className={styles.meritStat}>
+                <strong>{stats.boxesAdded ?? 0}</strong>
+                <span>Boxes</span>
+              </div>
+              <div className={styles.meritStat}>
+                <strong>{stats.fieldsFilled ?? 0}</strong>
+                <span>Fields</span>
+              </div>
+              <div className={styles.meritStat}>
+                <strong>{stats.charsAdded ?? 0}</strong>
+                <span>Chars</span>
+              </div>
+              <div className={styles.meritStat}>
+                <strong>{stats.deletions ?? 0}</strong>
+                <span>Deletions</span>
+              </div>
+            </div>
+          </div>
+
+          {leaderboard.length > 0 && (
+            <div className={styles.meritLeaderboardCard}>
+              <div className={styles.meritEyebrow}>EDITOR LEADERBOARD</div>
+              <div className={styles.leaderboardList}>
+                {leaderboard.map((entry, idx) => (
+                  <div
+                    key={entry.id}
+                    className={`${styles.leaderboardRow} ${
+                      entry.id === admin.id ? styles.leaderboardRowSelf : ""
+                    }`}
+                  >
+                    <span className={styles.leaderboardRank}>#{idx + 1}</span>
+                    <span className={styles.leaderboardName}>{entry.name}</span>
+                    <span className={styles.leaderboardLevel}>
+                      {entry.level?.name ?? "Beginner"}
+                    </span>
+                    <span className={styles.leaderboardPoints}>
+                      {entry.meritPoints.toLocaleString()} pts
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
@@ -901,7 +1087,10 @@ function DeleteSuccessScreen({
 
 export default function EditorPanel() {
   const [screen, setScreen] = useState<Screen>("actions");
+  const [sessionChecking, setSessionChecking] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminProfile, setAdminProfile] = useState<AdminProfile | null>(null);
+  const [leaderboard, setLeaderboard] = useState<AdminProfile[]>([]);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [doc, setDoc] = useState<SyntaxDocument | null>(null);
@@ -922,36 +1111,81 @@ export default function EditorPanel() {
   } | null>(null);
   const [saved, setSaved] = useState("");
 
-  const handleAdminLogin = useCallback(async (name: string, password: string) => {
-    setLoginLoading(true);
-    setLoginError(null);
-
+  const loadLeaderboard = useCallback(async () => {
     try {
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, password }),
-      });
-      const data = await readResponseData(response);
-
-      if (!response.ok) {
-        throw new Error(data.error || "Could not sign in.");
+      const res = await fetch("/api/merit", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await readResponseData(res);
+      if (Array.isArray(data.leaderboard)) {
+        setLeaderboard(data.leaderboard as AdminProfile[]);
       }
-
-      setIsAuthenticated(true);
-      setScreen("actions");
-    } catch (error) {
-      setLoginError(
-        error instanceof Error ? error.message : "Could not sign in.",
-      );
-    } finally {
-      setLoginLoading(false);
+    } catch {
+      // Non-critical panel data
     }
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/login", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await readResponseData(res)) as AdminProfile;
+      })
+      .then((profile) => {
+        if (cancelled) return;
+        if (profile?.id) {
+          setIsAuthenticated(true);
+          setAdminProfile(profile);
+          void loadLeaderboard();
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setSessionChecking(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadLeaderboard]);
+
+  const handleAdminLogin = useCallback(
+    async (name: string, password: string) => {
+      setLoginLoading(true);
+      setLoginError(null);
+
+      try {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, password }),
+        });
+        const data = await readResponseData(response);
+
+        if (!response.ok) {
+          throw new Error(data.error || "Could not sign in.");
+        }
+
+        setAdminProfile(data as AdminProfile);
+        setIsAuthenticated(true);
+        setScreen("actions");
+        void loadLeaderboard();
+      } catch (error) {
+        setLoginError(
+          error instanceof Error ? error.message : "Could not sign in.",
+        );
+      } finally {
+        setLoginLoading(false);
+      }
+    },
+    [loadLeaderboard],
+  );
 
   const handleAdminLogout = useCallback(async () => {
     await fetch("/api/admin/login", { method: "DELETE" }).catch(() => undefined);
     setIsAuthenticated(false);
+    setAdminProfile(null);
+    setLeaderboard([]);
     setScreen("actions");
     setDoc(null);
     setSaved("");
@@ -991,12 +1225,25 @@ export default function EditorPanel() {
 
   const missing = columns.reduce(
     (n, c) =>
-      n + c.blocks.filter((b) => !b.title.trim() || !b.code.trim()).length,
+      n +
+      c.blocks.filter(
+        (b) =>
+          !b.title.trim() ||
+          !b.code.trim() ||
+          !b.explanation.what.trim() ||
+          !b.explanation.how.trim(),
+      ).length,
     0,
   );
 
   const handleActionSelect = useCallback(
     (action: "create" | "update" | "delete") => {
+      if (
+        (action === "create" || action === "delete") &&
+        adminProfile?.permission !== "ULTIMATE"
+      ) {
+        return;
+      }
       setLookupError(null);
       setLookupLoading(false);
       if (action === "create") {
@@ -1007,7 +1254,7 @@ export default function EditorPanel() {
         setScreen(action === "update" ? "update-name" : "delete-name");
       }
     },
-    [],
+    [adminProfile?.permission],
   );
 
   const handleNameContinue = useCallback(async (name: string) => {
@@ -1158,7 +1405,10 @@ export default function EditorPanel() {
   }, [deleteTarget]);
 
   const updateLanguageInfo = useCallback(
-    (key: keyof LanguageInfoData, value: string | number | string[]) => {
+    (
+      key: keyof LanguageInfoData,
+      value: string | number | null | string[],
+    ) => {
       setDoc((prev) => {
         if (!prev) return prev;
         const languageInfo = {
@@ -1182,10 +1432,12 @@ export default function EditorPanel() {
       name: doc.name,
       languageInfo: doc.languageInfo,
       columns: doc.columns.map((c) => ({
+        id: c.id,
         number: c.number,
         title: c.title,
         blocks: c.blocks.map(
-          ({ title, code, language, unique, explanation }) => ({
+          ({ id, title, code, language, unique, explanation }) => ({
+            id,
             title,
             code,
             language,
@@ -1225,10 +1477,17 @@ export default function EditorPanel() {
         if (!doc.id && typeof data.id === "string") {
           setDoc((d) => d && { ...d, id: data.id });
         }
+        if (data.admin) {
+          setAdminProfile(data.admin as AdminProfile);
+          void loadLeaderboard();
+        }
         setSaved(snapshot);
         setSaveStatus({
           type: "success",
-          message: data.message || (doc.id ? "Document updated." : "Document saved."),
+          message: formatMeritFeedback(
+            data.message || (doc.id ? "Document updated." : "Document saved."),
+            data.merit as MeritDelta | undefined,
+          ),
         });
       }
     } catch {
@@ -1239,7 +1498,7 @@ export default function EditorPanel() {
     } finally {
       setSaving(false);
     }
-  }, [doc, snapshot]);
+  }, [doc, snapshot, loadLeaderboard]);
 
   useEffect(() => {
     if (screen !== "editor") return;
@@ -1395,6 +1654,16 @@ export default function EditorPanel() {
     });
   }, []);
 
+  if (sessionChecking) {
+    return (
+      <div className={styles.panel}>
+        <div className={styles.actionsScreen}>
+          <p className={styles.actionsSubtitle}>Checking session…</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className={styles.panel}>
@@ -1411,6 +1680,8 @@ export default function EditorPanel() {
     return (
       <div className={styles.panel}>
         <ActionsScreen
+          admin={adminProfile}
+          leaderboard={leaderboard}
           onSelect={handleActionSelect}
           onLogout={handleAdminLogout}
         />
@@ -1521,6 +1792,13 @@ export default function EditorPanel() {
         </div>
 
         <div className={styles.topActions}>
+          {adminProfile && (
+            <div className={styles.topbarMerit} title={`Role: ${adminProfile.permission}`}>
+              <i className="ri-award-line" />
+              <span>{adminProfile.level?.name ?? "Beginner"}</span>
+              <strong>{adminProfile.meritPoints.toLocaleString()} pts</strong>
+            </div>
+          )}
           <button
             type="button"
             className={`${styles.btn} ${styles.btnGhost}`}
@@ -1652,8 +1930,13 @@ export default function EditorPanel() {
                   type="number"
                   min="0"
                   max="9999"
-                  value={doc!.languageInfo.yearCreated || ""}
-                  onChange={(event) => updateLanguageInfo("yearCreated", Number(event.target.value) || 0)}
+                  value={doc!.languageInfo.yearCreated ?? ""}
+                  onChange={(event) =>
+                    updateLanguageInfo(
+                      "yearCreated",
+                      event.target.value === "" ? null : Number(event.target.value),
+                    )
+                  }
                 />
               </label>
               <label className={styles.fieldGroup}>

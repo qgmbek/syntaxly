@@ -36,7 +36,9 @@
 }
 
 .actionsScreen {
-  gap: 56px;
+  gap: 40px;
+  justify-content: flex-start;
+  overflow-y: auto;
 }
 
 .actionsHeader {
@@ -1331,6 +1333,230 @@
     flex-direction: column;
     align-items: center;
   }
+
+  .meritPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meritStatsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.profileBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.profileName {
+  font-weight: 700;
+  color: var(--column-block-bg);
+}
+
+.roleBadge,
+.levelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+}
+
+.roleUltimate {
+  color: var(--black);
+  background: var(--primary);
+}
+
+.roleEditor {
+  color: var(--column-block-bg);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.levelBadge {
+  color: var(--primary);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.meritPanel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 780px;
+}
+
+.meritSummaryCard,
+.meritLeaderboardCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  color: var(--black);
+  background: var(--column-block-bg);
+  border-radius: 8px 8px 20px 8px;
+  box-shadow: 0 20px 38px -24px rgba(0, 0, 0, 0.55);
+}
+
+.meritSummaryHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meritEyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.meritPointsBig {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--black);
+}
+
+.meritPointsBig span {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.meritLevelPill {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--secondary);
+  border-radius: 999px;
+}
+
+.meritProgressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meritProgressTrack {
+  height: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+}
+
+.meritProgressFill {
+  height: 100%;
+  background: var(--secondary);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.meritProgressMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.meritStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meritStat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 10px;
+}
+
+.meritStat strong {
+  font-size: 16px;
+  color: var(--black);
+}
+
+.meritStat span {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.leaderboardList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leaderboardRow {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 10px;
+}
+
+.leaderboardRowSelf {
+  background: color-mix(in srgb, var(--primary) 38%, transparent);
+  font-weight: 700;
+}
+
+.leaderboardRank {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.leaderboardName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboardLevel {
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--secondary);
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+}
+
+.leaderboardPoints {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.topbarMerit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--column-block-bg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.topbarMerit i {
+  color: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

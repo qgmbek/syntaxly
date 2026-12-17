@@ -562,6 +562,19 @@ export default function SyntaxDocumentViewer({
             </button>
 
             <button
+              onClick={() => setLanguageInfoOpen((open) => !open)}
+              className={`${styles.sidebarButton} ${languageInfoOpen ? styles.sidebarButtonCompact : ""}`}
+              aria-label="Language info and contributors"
+              aria-expanded={languageInfoOpen}
+              onMouseEnter={(e) => showSidebarTip(e, "Info & Contributors")}
+              onMouseLeave={() => setSidebarTip(null)}
+              onFocus={(e) => showSidebarTip(e, "Info & Contributors")}
+              onBlur={() => setSidebarTip(null)}
+            >
+              <i className="ri-award-line" style={{ fontSize: 19, fontWeight: 300 }} aria-hidden="true" />
+            </button>
+
+            <button
               onClick={() => setShortcutsOpen(true)}
               className={`${styles.sidebarButton} ${styles.hideOnPhone}`}
               aria-label="View Keyboard Shortcuts"
@@ -662,9 +675,30 @@ export default function SyntaxDocumentViewer({
       >
         <LanguageInfoColumn
           data={languageInfoOpen ? languageInfo : null}
+          contributors={document.contributors}
           onClose={closeLanguageInfo}
         />
       </div>
+
+      {!focusMode && (document.contributors?.length ?? 0) > 0 && (
+        <button
+          type="button"
+          className={styles.contributorPill}
+          onClick={() => setLanguageInfoOpen(true)}
+          title="View document contributors and merit"
+        >
+          <i className="ri-award-line" aria-hidden="true" />
+          <span>
+            {document.contributors![0].name}
+            {document.contributors!.length > 1
+              ? ` +${document.contributors!.length - 1}`
+              : ""}
+          </span>
+          <strong>
+            {document.contributors![0].level?.name ?? "Beginner"}
+          </strong>
+        </button>
+      )}
 
       {!focusMode && !isMobile && (
         <div className={styles.minimapDesktop}>

@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const ADMIN_SESSION_COOKIE = "syntaxly_admin_session";
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 12;
+export const ADMIN_PERMISSIONS = new Set(["ULTIMATE", "EDITOR"]);
 
 function getSigningSecret() {
   // MONGODB_URI is already a server-only secret. Deployments can override it
@@ -16,11 +17,13 @@ function sign(value) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
-export function createAdminSession(adminId) {
+export function createAdminSession(adminId, permission = "EDITOR") {
+  if (!ADMIN_PERMISSIONS.has(permission)) return null;
+
   const payload = Buffer.from(
     JSON.stringify({
       sub: String(adminId),
-      permission: "ULTIMATE",
+      permission,
       exp: Math.floor(Date.now() / 1000) + ADMIN_SESSION_MAX_AGE,
     }),
   ).toString("base64url");
@@ -46,17 +49,17 @@ function readCookie(request, name) {
   return null;
 }
 
-export function hasAdminPermission(request) {
+export function getAdminSession(request) {
   const token = readCookie(request, ADMIN_SESSION_COOKIE);
-  if (!token || token.length > 1024) return false;
+  if (!token || token.length > 1024) return null;
 
   const separator = token.lastIndexOf(".");
-  if (separator <= 0) return false;
+  if (separator <= 0) return null;
 
   const payload = token.slice(0, separator);
   const signature = token.slice(separator + 1);
   const expectedSignature = sign(payload);
-  if (!expectedSignature) return false;
+  if (!expectedSignature) return null;
 
   const actualBytes = Buffer.from(signature);
   const expectedBytes = Buffer.from(expectedSignature);
@@ -64,21 +67,36 @@ export function hasAdminPermission(request) {
     actualBytes.length !== expectedBytes.length ||
     !timingSafeEqual(actualBytes, expectedBytes)
   ) {
-    return false;
+    return null;
   }
 
   try {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString());
-    return (
-      typeof session.sub === "string" &&
-      session.sub.length > 0 &&
-      session.permission === "ULTIMATE" &&
-      Number.isInteger(session.exp) &&
-      session.exp > Math.floor(Date.now() / 1000)
-    );
+    if (
+      typeof session.sub !== "string" ||
+      session.sub.length === 0 ||
+      !ADMIN_PERMISSIONS.has(session.permission) ||
+      !Number.isInteger(session.exp) ||
+      session.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+
+    return {
+      id: session.sub,
+      permission: session.permission,
+    };
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function hasAdminPermission(request) {
+  return Boolean(getAdminSession(request));
+}
+
+export function hasUltimatePermission(request) {
+  return getAdminSession(request)?.permission === "ULTIMATE";
 }
 
 export function adminSessionCookie(token, secure = process.env.NODE_ENV === "production") {

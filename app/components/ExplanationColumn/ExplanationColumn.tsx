@@ -24,8 +24,8 @@ export interface ExplanationData {
   example: string;
   tip?: string;
   version?: string;
-  difficulty?: "beginner" | "intermediate" | "advanced";
-  memoryUsage?: number;
+  difficulty?: "beginner" | "intermediate" | "advanced" | "";
+  memoryUsage?: number | null;
 }
 
 interface ExplanationColumnProps {

@@ -2,7 +2,14 @@ import {
   databaseErrorResponse,
   getDatabase,
 } from "../../lib/mongodb.js";
-import { hasAdminPermission } from "../../lib/admin-auth.js";
+import { getAdminSession } from "../../lib/admin-auth.js";
+import { calculateMeritDelta, ensureDocumentIds } from "../../lib/merit.js";
+import { applyEditorMerit } from "../../lib/merit-store.js";
+import {
+  escapeRegex,
+  isLanguageInfo,
+  sanitizeColumnsForStorage,
+} from "../../lib/syntax-validation.js";
 
 export const runtime = "nodejs";
 
@@ -68,45 +75,16 @@ export async function GET() {
   }
 }
 
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function isLanguageInfo(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-
-  const stringFields = [
-    "name",
-    "tagline",
-    "description",
-    "category",
-    "createdBy",
-    "latestVersion",
-    "license",
-    "website",
-    "githubStars",
-    "weeklyDownloads",
-    "history",
-    "popularityRank",
-    "ecosystem",
-  ];
-
-  return (
-    stringFields.every((field) => typeof value[field] === "string") &&
-    Number.isInteger(value.yearCreated) &&
-    value.yearCreated >= 0 &&
-    value.yearCreated <= 9999 &&
-    ["usedBy", "keyFeatures", "useCases"].every(
-      (field) =>
-        Array.isArray(value[field]) &&
-        value[field].every((item) => typeof item === "string"),
-    )
-  );
-}
-
 export async function POST(request) {
-  if (!hasAdminPermission(request)) {
+  const session = getAdminSession(request);
+  if (!session) {
     return Response.json({ error: "Admin authentication required" }, { status: 401 });
+  }
+  if (session.permission !== "ULTIMATE") {
+    return Response.json(
+      { error: "Only ultimate admins can create new syntax documents" },
+      { status: 403 },
+    );
   }
 
   let payload;
@@ -139,7 +117,8 @@ export async function POST(request) {
   }
 
   try {
-    const syntaxes = (await getDatabase()).collection("syntaxes");
+    const db = await getDatabase();
+    const syntaxes = db.collection("syntaxes");
     const existing = await syntaxes.findOne({
       name: { $regex: new RegExp(`^${escapeRegex(name)}$`, "i") },
     });
@@ -151,17 +130,36 @@ export async function POST(request) {
       );
     }
 
+    const columns = ensureDocumentIds(sanitizeColumnsForStorage(payload.columns));
+    const delta = calculateMeritDelta(
+      { columns: [], languageInfo: null },
+      { columns, languageInfo: payload.languageInfo || null },
+    );
+    const { admin, contributors } = await applyEditorMerit(
+      db,
+      session.id,
+      delta,
+      [],
+    );
+
     const now = new Date();
     const result = await syntaxes.insertOne({
       name,
-      columns: payload.columns,
+      columns,
       ...(payload.languageInfo ? { languageInfo: payload.languageInfo } : {}),
+      contributors,
       createdAt: now,
       updatedAt: now,
     });
 
     return Response.json(
-      { message: `"${name}" saved`, id: result.insertedId },
+      {
+        message: `"${name}" saved`,
+        id: result.insertedId,
+        columns,
+        merit: delta,
+        admin,
+      },
       { status: 201 },
     );
   } catch (error) {

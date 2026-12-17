@@ -1,5 +1,4 @@
 import { timingSafeEqual } from "node:crypto";
-import { ObjectId } from "mongodb";
 import {
   ADMIN_PERMISSIONS,
   adminSessionCookie,
@@ -12,6 +11,7 @@ import {
   getDatabase,
 } from "../../../lib/mongodb.js";
 import { getEditorLevel } from "../../../lib/merit.js";
+import { findAdminForSession } from "../../../lib/merit-store.js";
 
 export const runtime = "nodejs";
 
@@ -50,19 +50,8 @@ export async function GET(request) {
     );
   }
 
-  if (!/^[a-f\d]{24}$/i.test(session.id)) {
-    return Response.json(
-      { error: "Invalid session" },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
   try {
-    const admins = (await getDatabase()).collection("admins");
-    const admin = await admins.findOne(
-      { _id: new ObjectId(session.id) },
-      { projection: { name: 1, permission: 1, meritPoints: 1, stats: 1 } },
-    );
+    const admin = await findAdminForSession(await getDatabase(), session);
 
     if (!admin || !ADMIN_PERMISSIONS.has(admin.permission)) {
       return Response.json(
@@ -112,7 +101,7 @@ export async function POST(request) {
       return Response.json({ error: "Invalid name or password" }, { status: 401 });
     }
 
-    const session = createAdminSession(admin._id, admin.permission);
+    const session = createAdminSession(admin._id, admin.permission, admin.name);
     if (!session) {
       return Response.json({ error: "Admin session signing is not configured" }, { status: 500 });
     }

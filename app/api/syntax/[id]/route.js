@@ -120,10 +120,16 @@ async function updateSyntaxDocument(request, { params }) {
     });
     const { admin, contributors } = await applyEditorMerit(
       db,
-      session.id,
+      session,
       delta,
       current.contributors,
     );
+    if (!admin) {
+      return Response.json(
+        { error: "Admin session is no longer valid. Please sign in again." },
+        { status: 401 },
+      );
+    }
 
     const update = {
       name,

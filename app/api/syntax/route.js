@@ -137,10 +137,16 @@ export async function POST(request) {
     );
     const { admin, contributors } = await applyEditorMerit(
       db,
-      session.id,
+      session,
       delta,
       [],
     );
+    if (!admin) {
+      return Response.json(
+        { error: "Admin session is no longer valid. Please sign in again." },
+        { status: 401 },
+      );
+    }
 
     const now = new Date();
     const result = await syntaxes.insertOne({

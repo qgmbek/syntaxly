@@ -17,13 +17,16 @@ function sign(value) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
-export function createAdminSession(adminId, permission = "EDITOR") {
+export function createAdminSession(adminId, permission = "EDITOR", adminName = "") {
   if (!ADMIN_PERMISSIONS.has(permission)) return null;
 
   const payload = Buffer.from(
     JSON.stringify({
       sub: String(adminId),
       permission,
+      ...(typeof adminName === "string" && adminName.trim()
+        ? { name: adminName.trim().toUpperCase() }
+        : {}),
       exp: Math.floor(Date.now() / 1000) + ADMIN_SESSION_MAX_AGE,
     }),
   ).toString("base64url");
@@ -85,6 +88,7 @@ export function getAdminSession(request) {
     return {
       id: session.sub,
       permission: session.permission,
+      name: typeof session.name === "string" ? session.name : "",
     };
   } catch {
     return null;

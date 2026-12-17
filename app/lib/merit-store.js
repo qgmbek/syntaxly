@@ -1,25 +1,76 @@
 import { ObjectId } from "mongodb";
 import { getEditorLevel } from "./merit.js";
 
+const DEFAULT_ADMIN_PROJECTION = {
+  name: 1,
+  permission: 1,
+  meritPoints: 1,
+  stats: 1,
+};
+
+/**
+ * Resolves an admin document from a signed session regardless of whether
+ * MongoDB stores `_id` as an ObjectId, string, or number.
+ */
+export async function findAdminForSession(
+  db,
+  session,
+  projection = DEFAULT_ADMIN_PROJECTION,
+) {
+  if (!session || typeof session !== "object") return null;
+
+  const admins = db.collection("admins");
+  const idStr = typeof session.id === "string" ? session.id.trim() : "";
+
+  if (idStr) {
+    if (/^[a-f\d]{24}$/i.test(idStr)) {
+      const byObjectId = await admins.findOne(
+        { _id: new ObjectId(idStr) },
+        { projection },
+      );
+      if (byObjectId) return byObjectId;
+    }
+
+    const byStringId = await admins.findOne({ _id: idStr }, { projection });
+    if (byStringId) return byStringId;
+
+    if (/^\d+$/.test(idStr)) {
+      const numericId = Number(idStr);
+      if (Number.isSafeInteger(numericId)) {
+        const byNumericId = await admins.findOne(
+          { _id: numericId },
+          { projection },
+        );
+        if (byNumericId) return byNumericId;
+      }
+    }
+  }
+
+  const normalizedName =
+    typeof session.name === "string" ? session.name.trim().toUpperCase() : "";
+  if (normalizedName) {
+    const byName = await admins.findOne(
+      { name: normalizedName },
+      { projection },
+    );
+    if (byName) return byName;
+  }
+
+  return null;
+}
+
 /**
  * Applies a merit delta to an admin/editor record and merges updated
  * contributor totals for a syntax document.
  */
-export async function applyEditorMerit(db, adminId, delta, existingContributors = []) {
-  if (!/^[a-f\d]{24}$/i.test(String(adminId))) {
+export async function applyEditorMerit(db, session, delta, existingContributors = []) {
+  const admin = await findAdminForSession(db, session);
+  if (!admin) {
     return { admin: null, contributors: existingContributors };
   }
 
   const admins = db.collection("admins");
-  const objectId = new ObjectId(String(adminId));
-  const admin = await admins.findOne(
-    { _id: objectId },
-    { projection: { name: 1, permission: 1, meritPoints: 1, stats: 1 } },
-  );
-
-  if (!admin) {
-    return { admin: null, contributors: existingContributors };
-  }
+  const adminIdStr = String(admin._id);
 
   const currentPoints =
     typeof admin.meritPoints === "number" && Number.isFinite(admin.meritPoints)
@@ -40,7 +91,7 @@ export async function applyEditorMerit(db, adminId, delta, existingContributors 
   };
 
   await admins.updateOne(
-    { _id: objectId },
+    { _id: admin._id },
     {
       $set: {
         meritPoints: nextPoints,
@@ -61,13 +112,15 @@ export async function applyEditorMerit(db, adminId, delta, existingContributors 
 
   const list = Array.isArray(existingContributors) ? [...existingContributors] : [];
   if (hasActivity) {
-    const idx = list.findIndex((c) => c && c.adminId === String(adminId));
+    const idx = list.findIndex(
+      (c) => c && (c.adminId === adminIdStr || c.name === admin.name),
+    );
     const now = new Date();
 
     if (idx >= 0) {
       const prev = list[idx];
       list[idx] = {
-        adminId: String(adminId),
+        adminId: adminIdStr,
         name: admin.name,
         points: Math.max(0, (prev.points || 0) + delta.points),
         columnsAdded: (prev.columnsAdded || 0) + delta.columnsAdded,
@@ -79,7 +132,7 @@ export async function applyEditorMerit(db, adminId, delta, existingContributors 
       };
     } else {
       list.push({
-        adminId: String(adminId),
+        adminId: adminIdStr,
         name: admin.name,
         points: Math.max(0, delta.points),
         columnsAdded: delta.columnsAdded,
@@ -94,7 +147,7 @@ export async function applyEditorMerit(db, adminId, delta, existingContributors 
 
   return {
     admin: {
-      id: admin._id.toString(),
+      id: adminIdStr,
       name: admin.name,
       permission: admin.permission,
       meritPoints: nextPoints,
@@ -112,17 +165,24 @@ export async function applyEditorMerit(db, adminId, delta, existingContributors 
 export async function enrichContributors(db, contributors) {
   if (!Array.isArray(contributors) || contributors.length === 0) return [];
 
-  const validIds = contributors
+  const rawIds = contributors
     .map((c) => c?.adminId)
-    .filter((id) => typeof id === "string" && /^[a-f\d]{24}$/i.test(id))
-    .map((id) => new ObjectId(id));
+    .filter((id) => typeof id === "string" && id.trim().length > 0);
+
+  const queryIds = [];
+  for (const id of rawIds) {
+    queryIds.push(id);
+    if (/^[a-f\d]{24}$/i.test(id)) {
+      queryIds.push(new ObjectId(id));
+    }
+  }
 
   const adminMap = new Map();
-  if (validIds.length > 0) {
+  if (queryIds.length > 0) {
     const admins = await db
       .collection("admins")
       .find(
-        { _id: { $in: validIds } },
+        { _id: { $in: queryIds } },
         { projection: { name: 1, permission: 1, meritPoints: 1 } },
       )
       .toArray();
@@ -130,7 +190,7 @@ export async function enrichContributors(db, contributors) {
     for (const admin of admins) {
       const totalPoints =
         typeof admin.meritPoints === "number" ? admin.meritPoints : 0;
-      adminMap.set(admin._id.toString(), {
+      adminMap.set(String(admin._id), {
         name: admin.name,
         permission: admin.permission,
         totalPoints,

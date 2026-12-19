@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import styles from "./ExplanationColumn.module.css";
+import { getOriginMeta, type OriginTag } from "../../lib/origin";
 import {
   Smiley,
   Sparkle,
@@ -26,6 +27,7 @@ export interface ExplanationData {
   version?: string;
   difficulty?: "beginner" | "intermediate" | "advanced" | "";
   memoryUsage?: number | null;
+  origin?: OriginTag;
 }
 
 interface ExplanationColumnProps {
@@ -122,6 +124,7 @@ function ExplanationColumn({
 
   const seed = rendered ? titleSeed(rendered.blockTitle) : 0;
   const Doodle = DOODLES[seed % DOODLES.length];
+  const originMeta = getOriginMeta(rendered?.origin);
 
   return (
     <div
@@ -133,6 +136,17 @@ function ExplanationColumn({
           <div className={styles.title} key={`title-${session}`}>
             {rendered?.blockTitle ?? ""}
           </div>
+
+          {originMeta && (
+            <span
+              className={styles.originBadge}
+              title={originMeta.label}
+              aria-label={originMeta.label}
+            >
+              <i className={originMeta.icon} aria-hidden="true" />
+              <span className={styles.originText}>{originMeta.label}</span>
+            </span>
+          )}
 
           {rendered && (
             <Doodle

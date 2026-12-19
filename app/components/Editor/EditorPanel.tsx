@@ -4,6 +4,11 @@ import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { Reorder, motion, useDragControls, useReducedMotion } from "framer-motion";
 import styles from "./EditorPanel.module.css";
 import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
+import {
+  ORIGIN_OPTIONS,
+  normalizeOrigin,
+  type OriginTag,
+} from "../../lib/origin";
 
 interface ExplanationData {
   blockTitle: string;
@@ -14,6 +19,7 @@ interface ExplanationData {
   version: string;
   difficulty: "beginner" | "intermediate" | "advanced" | "";
   memoryUsage: number | null;
+  origin: OriginTag;
 }
 
 interface Block {
@@ -22,6 +28,7 @@ interface Block {
   code: string;
   language: string;
   unique: boolean;
+  origin: OriginTag;
   explanation: ExplanationData;
 }
 
@@ -29,6 +36,7 @@ interface Column {
   id: string;
   number: number;
   title: string;
+  origin: OriginTag;
   blocks: Block[];
 }
 
@@ -126,6 +134,7 @@ const emptyExplanation = (blockTitle: string): ExplanationData => ({
   version: "",
   difficulty: "",
   memoryUsage: null,
+  origin: "",
 });
 
 const emptyBlock = (): Block => {
@@ -136,6 +145,7 @@ const emptyBlock = (): Block => {
     code: "",
     language: "",
     unique: false,
+    origin: "",
     explanation: emptyExplanation(""),
   };
 };
@@ -144,6 +154,7 @@ const emptyColumn = (number: number): Column => ({
   id: uid("col"),
   number,
   title: "",
+  origin: "",
   blocks: [emptyBlock()],
 });
 
@@ -208,10 +219,12 @@ function normalizeSyntaxDocument(value: Record<string, unknown>): SyntaxDocument
         code: typeof block.code === "string" ? block.code : "",
         language: typeof block.language === "string" ? block.language : "",
         unique: block.unique === true,
+        origin: normalizeOrigin(block.origin),
         explanation: {
           ...emptyExplanation(blockTitle),
           ...rawExplanation,
           blockTitle,
+          origin: normalizeOrigin(rawExplanation.origin),
           difficulty:
             difficulty === "beginner" ||
             difficulty === "intermediate" ||
@@ -239,6 +252,7 @@ function normalizeSyntaxDocument(value: Record<string, unknown>): SyntaxDocument
           ? column.number
           : index + 1,
       title,
+      origin: normalizeOrigin(column.origin),
       blocks: blocks.length ? blocks : [emptyBlock()],
     };
   });
@@ -278,6 +292,47 @@ async function findSyntaxByName(name: string): Promise<SyntaxListItem> {
   }
 
   return syntax;
+}
+
+function OriginPicker({
+  value,
+  onChange,
+  surface = "dark",
+  label = "Tag",
+}: {
+  value: OriginTag;
+  onChange: (next: OriginTag) => void;
+  surface?: "dark" | "light";
+  label?: string;
+}) {
+  return (
+    <div
+      className={`${styles.originPicker} ${
+        surface === "light" ? styles.originPickerLight : styles.originPickerDark
+      }`}
+      role="group"
+      aria-label={label}
+    >
+      {ORIGIN_OPTIONS.map((option) => {
+        const active = value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            className={`${styles.originChip} ${
+              active ? styles.originChipActive : ""
+            }`}
+            aria-pressed={active}
+            onClick={() => onChange(active ? "" : option.value)}
+            title={active ? `Clear "${option.label}" tag` : option.label}
+          >
+            <i className={option.icon} aria-hidden="true" />
+            <span>{option.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 function ColumnReorderItem({
@@ -464,7 +519,7 @@ function BlockEditor({
               />
             </div>
 
-            <div className={styles.fieldGroup} style={{ width: 130 }}>
+            <div className={styles.fieldGroup} style={{ width: 140 }}>
               <label className={styles.label}>Language</label>
               <input
                 className={styles.input}
@@ -484,10 +539,28 @@ function BlockEditor({
             </div>
           </div>
 
+          <div className={styles.blockOriginRow}>
+            <span className={styles.label}>Authorship</span>
+            <OriginPicker
+              value={block.origin}
+              onChange={(next) => set("origin", next)}
+              surface="light"
+              label="Block authorship"
+            />
+          </div>
+
           <div className={styles.explSection}>
-            <div className={styles.explTitle}>
-              <i className="ri-book-open-line" />
-              Explanation
+            <div className={styles.explHeader}>
+              <div className={styles.explTitle}>
+                <i className="ri-book-open-line" />
+                Explanation
+              </div>
+              <OriginPicker
+                value={block.explanation.origin}
+                onChange={(next) => setExpl("origin", next)}
+                surface="dark"
+                label="Explanation authorship"
+              />
             </div>
 
             <div className={styles.fieldGroup}>
@@ -1202,12 +1275,14 @@ export default function EditorPanel() {
             columns: doc.columns.map((c) => ({
               number: c.number,
               title: c.title,
+              origin: c.origin,
               blocks: c.blocks.map(
-                ({ title, code, language, unique, explanation }) => ({
+                ({ title, code, language, unique, origin, explanation }) => ({
                   title,
                   code,
                   language,
                   unique,
+                  origin,
                   explanation,
                 }),
               ),
@@ -1435,13 +1510,15 @@ export default function EditorPanel() {
         id: c.id,
         number: c.number,
         title: c.title,
+        ...(c.origin ? { origin: c.origin } : {}),
         blocks: c.blocks.map(
-          ({ id, title, code, language, unique, explanation }) => ({
+          ({ id, title, code, language, unique, origin, explanation }) => ({
             id,
             title,
             code,
             language,
             ...(unique ? { unique: true } : {}),
+            ...(origin ? { origin } : {}),
             explanation,
           }),
         ),
@@ -1754,12 +1831,14 @@ export default function EditorPanel() {
     columns: columns.map((c) => ({
       number: c.number,
       title: c.title,
+      ...(c.origin ? { origin: c.origin } : {}),
       blocks: c.blocks.map(
-        ({ title, code, language, unique, explanation }) => ({
+        ({ title, code, language, unique, origin, explanation }) => ({
           title,
           code,
           language,
           ...(unique ? { unique: true } : {}),
+          ...(origin ? { origin } : {}),
           explanation,
         }),
       ),
@@ -2176,14 +2255,27 @@ export default function EditorPanel() {
                     placeholder="Column title (e.g. Fundamentals)"
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                  onClick={() => addBlock(activeCol)}
-                >
-                  <i className="ri-add-line" />
-                  Add Block
-                </button>
+                <div className={styles.colHeaderActions}>
+                  <div className={styles.colOriginField}>
+                    <span className={styles.colOriginLabel}>Authorship</span>
+                    <OriginPicker
+                      value={activeColumn.origin}
+                      onChange={(next) =>
+                        updateColumn(activeCol, { origin: next })
+                      }
+                      surface="dark"
+                      label="Column authorship"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className={`${styles.btn} ${styles.btnPrimary}`}
+                    onClick={() => addBlock(activeCol)}
+                  >
+                    <i className="ri-add-line" />
+                    Add Block
+                  </button>
+                </div>
               </div>
 
               <Reorder.Group

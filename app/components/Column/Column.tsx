@@ -3,6 +3,7 @@ import type { ComponentType, CSSProperties, SVGProps } from "react";
 import styles from "./Column.module.css";
 import CodeBlock from "../CodeBlock/CodeBlock";
 import CopyButton from "../CopyButton/CopyButton";
+import { getOriginMeta, type OriginTag } from "../../lib/origin";
 import {
   Smiley,
   Sparkle,
@@ -47,11 +48,13 @@ interface Block {
   title: string;
   code: string;
   language?: string;
+  origin?: OriginTag;
 }
 
 interface ColumnData {
   number: number;
   title: string;
+  origin?: OriginTag;
   blocks: Block[];
 }
 
@@ -181,6 +184,7 @@ function Column({
   const scaledFont = `calc(${fontSize}px * var(--fs-scale, 1))`;
 
   const HeadIcon = HEAD[data.number % HEAD.length];
+  const columnOrigin = getOriginMeta(data.origin);
   const slots = useMemo(
     () => planCritters(data.number, data.blocks.length),
     [data.number, data.blocks.length],
@@ -200,6 +204,16 @@ function Column({
         <div className={styles.number}>{data.number}</div>
         <div className={styles.countBadge}>{data.blocks.length}</div>
         {data.title?.trim() && <div className={styles.title}>{data.title}</div>}
+        {columnOrigin && (
+          <span
+            className={styles.originBadge}
+            title={columnOrigin.label}
+            aria-label={columnOrigin.label}
+          >
+            <i className={columnOrigin.icon} aria-hidden="true" />
+            <span className={styles.originText}>{columnOrigin.label}</span>
+          </span>
+        )}
         <div className={styles.blockCount}>Blocks: {data.blocks.length}</div>
         <HeadIcon
           className={styles.headDoodle}
@@ -215,11 +229,14 @@ function Column({
       <div className={styles.main}>
         {data.blocks.map((block, i) => {
           const slot = slots[i];
+          const blockOrigin = getOriginMeta(block.origin);
 
           return (
             <Fragment key={block.id || `${i}-${block.title}`}>
               <div
-                className={`${styles.block} ${activeBlockIndex === i ? styles.blockActive : ""}`}
+                className={`${styles.block} ${
+                  activeBlockIndex === i ? styles.blockActive : ""
+                } ${blockOrigin ? styles.blockHasOrigin : ""}`}
                 style={{ "--i": Math.min(i, 7) } as CSSProperties}
                 onClick={() =>
                   onBlockSelect
@@ -249,6 +266,16 @@ function Column({
                       fontSize={scaledFont}
                     />
                   </>
+                )}
+                {blockOrigin && (
+                  <span
+                    className={`${styles.originBadge} ${styles.blockOriginBadge}`}
+                    title={blockOrigin.label}
+                    aria-label={blockOrigin.label}
+                  >
+                    <i className={blockOrigin.icon} aria-hidden="true" />
+                    <span className={styles.originText}>{blockOrigin.label}</span>
+                  </span>
                 )}
               </div>
 

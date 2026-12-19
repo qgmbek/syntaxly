@@ -25,7 +25,7 @@
   height: 12%;
   min-height: 80px;
   width: 100%;
-  padding: 10px 10px 10px 20px;
+  padding: 10px 10px 22px 20px;
   background-color: var(--secondary);
   color: var(--white);
   display: flex;
@@ -33,6 +33,61 @@
   justify-content: center;
   position: relative;
   flex-shrink: 0;
+}
+
+.originBadge {
+  position: absolute;
+  bottom: 7px;
+  left: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px;
+  font-family: var(--font-hand);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+  opacity: 0.72;
+  border-radius: 999px;
+  transition:
+    opacity 160ms ease,
+    gap 180ms ease,
+    padding 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.originBadge i {
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.originText {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transition:
+    max-width 220ms var(--ease),
+    opacity 180ms ease;
+}
+
+.originBadge:hover {
+  gap: 5px;
+  padding: 2px 8px;
+  opacity: 1;
+  color: var(--black);
+  background-color: var(--primary);
+}
+
+.originBadge:hover .originText {
+  max-width: 150px;
+  opacity: 1;
 }
 
 .title {

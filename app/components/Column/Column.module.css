@@ -20,7 +20,7 @@
   height: 12%;
   min-height: 0;
   width: 100%;
-  padding: 4px 10px 4px 14px;
+  padding: 4px 10px 20px 14px;
   overflow: hidden;
   background-color: var(--primary);
   border-right: 1px solid rgba(0, 0, 0, 0.11);
@@ -111,6 +111,84 @@
   outline-color: rgba(0, 255, 208, 0.45);
 }
 
+.block.blockHasOrigin {
+  padding-bottom: 18px;
+}
+
+.originBadge {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  font-family: var(--font-hand);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--black);
+  opacity: 0.65;
+  border-radius: 999px;
+  transition:
+    opacity 160ms ease,
+    gap 180ms ease,
+    padding 180ms ease,
+    background-color 180ms ease;
+}
+
+.originBadge i {
+  font-size: 11px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.blockOriginBadge {
+  bottom: 6px;
+  left: 8px;
+  padding: 2px;
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+.blockOriginBadge i {
+  font-size: 14px;
+}
+
+.originText {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transition:
+    max-width 220ms var(--ease),
+    opacity 180ms ease;
+}
+
+.blockOriginBadge .originText {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.originBadge:hover {
+  gap: 4px;
+  padding: 2px 7px;
+  opacity: 1;
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.blockOriginBadge:hover {
+  gap: 5px;
+  background-color: var(--primary);
+}
+
+.originBadge:hover .originText {
+  max-width: 140px;
+  opacity: 1;
+}
+
 .block.blockActive {
   outline: 2px solid var(--primary);
   box-shadow: 0 0 0 4px rgba(0, 255, 208, 0.18);
@@ -161,7 +239,8 @@
   pointer-events: auto;
 }
 
-.column.compact .blockCount {
+.column.compact .blockCount,
+.column.compact .originBadge {
   display: none;
 }
 

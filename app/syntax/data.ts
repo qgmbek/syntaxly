@@ -1,16 +1,21 @@
 import { ExplanationData } from "../components/ExplanationColumn/ExplanationColumn";
+import type { OriginTag } from "../lib/origin";
 
 export interface Block {
+  id?: string;
   title: string;
   code: string;
   language?: string;
   unique?: boolean;
+  origin?: OriginTag;
   explanation: ExplanationData;
 }
 
 export interface ColumnData {
+  id?: string;
   number: number;
   title: string;
+  origin?: OriginTag;
   blocks: Block[];
 }
 

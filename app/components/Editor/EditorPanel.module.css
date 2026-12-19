@@ -839,6 +839,138 @@
   margin-bottom: 28px;
 }
 
+.colHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.colOriginField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.colOriginLabel {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+  rotate: -2deg;
+  width: fit-content;
+}
+
+.blockOriginRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.explHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.originPicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.originChip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.originChip i {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.originChip:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+.originChip:active {
+  transform: scale(0.96);
+}
+
+.originPickerDark .originChip {
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
+}
+
+.originPickerDark .originChip:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--primary);
+}
+
+.originPickerDark .originChipActive {
+  color: var(--black);
+  background: var(--primary);
+  border: 1.5px solid var(--primary);
+  box-shadow: none;
+  transform: rotate(-1.5deg);
+}
+
+.originPickerDark .originChipActive:hover {
+  color: var(--black);
+  background: var(--primary);
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+
+.originPickerLight .originChip {
+  color: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.045);
+  border: 1.5px dashed rgba(0, 0, 0, 0.18);
+}
+
+.originPickerLight .originChip:hover {
+  color: var(--black);
+  background: rgba(0, 0, 0, 0.09);
+  border-color: var(--secondary);
+}
+
+.originPickerLight .originChipActive {
+  color: var(--black);
+  background: var(--primary);
+  border: 1.5px solid var(--black);
+  box-shadow: none;
+  transform: rotate(-1.5deg);
+}
+
+.originPickerLight .originChipActive:hover {
+  color: var(--black);
+  background: var(--primary);
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+
 .colHeaderLeft {
   display: flex;
   flex: 1;

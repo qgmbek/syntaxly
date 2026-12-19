@@ -51,9 +51,17 @@ export function isLanguageInfo(value) {
 export function sanitizeColumnsForStorage(columns) {
   if (!Array.isArray(columns)) return [];
 
+  const validOrigins = new Set(["ai", "human", "mixed"]);
+  const normalizeOrigin = (value) => {
+    if (typeof value !== "string") return "";
+    const trimmed = value.trim().toLowerCase();
+    return validOrigins.has(trimmed) ? trimmed : "";
+  };
+
   return columns.map((rawCol, index) => {
     const col = rawCol && typeof rawCol === "object" ? rawCol : {};
     const rawBlocks = Array.isArray(col.blocks) ? col.blocks : [];
+    const colOrigin = normalizeOrigin(col.origin);
 
     return {
       id: typeof col.id === "string" && col.id.trim() ? col.id.trim() : "",
@@ -62,12 +70,15 @@ export function sanitizeColumnsForStorage(columns) {
           ? col.number
           : index + 1,
       title: typeof col.title === "string" ? col.title : "",
+      ...(colOrigin ? { origin: colOrigin } : {}),
       blocks: rawBlocks.map((rawBlock) => {
         const block = rawBlock && typeof rawBlock === "object" ? rawBlock : {};
         const rawExpl =
           block.explanation && typeof block.explanation === "object"
             ? block.explanation
             : {};
+        const blockOrigin = normalizeOrigin(block.origin);
+        const explOrigin = normalizeOrigin(rawExpl.origin);
 
         const memoryUsage =
           typeof rawExpl.memoryUsage === "number" &&
@@ -92,21 +103,23 @@ export function sanitizeColumnsForStorage(columns) {
           code: typeof block.code === "string" ? block.code : "",
           language: typeof block.language === "string" ? block.language : "",
           ...(block.unique === true ? { unique: true } : {}),
-          explanation: {
-            blockTitle:
-              typeof rawExpl.blockTitle === "string"
-                ? rawExpl.blockTitle
-                : typeof block.title === "string"
-                  ? block.title
-                  : "",
-            what: typeof rawExpl.what === "string" ? rawExpl.what : "",
-            how: typeof rawExpl.how === "string" ? rawExpl.how : "",
-            example: typeof rawExpl.example === "string" ? rawExpl.example : "",
-            tip: typeof rawExpl.tip === "string" ? rawExpl.tip : "",
-            version: typeof rawExpl.version === "string" ? rawExpl.version : "",
-            ...(difficulty ? { difficulty } : {}),
-            ...(memoryUsage !== null ? { memoryUsage } : {}),
-          },
+            ...(blockOrigin ? { origin: blockOrigin } : {}),
+            explanation: {
+              blockTitle:
+                typeof rawExpl.blockTitle === "string"
+                  ? rawExpl.blockTitle
+                  : typeof block.title === "string"
+                    ? block.title
+                    : "",
+              what: typeof rawExpl.what === "string" ? rawExpl.what : "",
+              how: typeof rawExpl.how === "string" ? rawExpl.how : "",
+              example: typeof rawExpl.example === "string" ? rawExpl.example : "",
+              tip: typeof rawExpl.tip === "string" ? rawExpl.tip : "",
+              version: typeof rawExpl.version === "string" ? rawExpl.version : "",
+              ...(explOrigin ? { origin: explOrigin } : {}),
+              ...(difficulty ? { difficulty } : {}),
+              ...(memoryUsage !== null ? { memoryUsage } : {}),
+            },
         };
       }),
     };

@@ -18,7 +18,28 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Brand fonts
+
+`npm run dev` and `npm run build` first run `scripts/sync-brand-fonts.mjs`.
+The script reads the language typography from MongoDB, downloads available
+Google Fonts as Latin WOFF2 files, and caches them in `public/brand-fonts`.
+The generated stylesheet declares the faces with `font-display: swap`.
+Browsers request font files only when text uses the corresponding face.
+
+For fonts unavailable on Google Fonts, provide licensed WOFF2 URLs through
+the `BRAND_FONT_SOURCES` environment variable. For example
+
+```dotenv
+BRAND_FONT_SOURCES='{"Neutraface":"https://your-font-host.example/neutraface-bold.woff2"}'
+```
+
+Use URLs that permit downloading and self-hosting. Each URL should match the
+weight and style recorded for that family. Unavailable fonts are reported
+during the sync. React, Java, and Python use Inter, Arimo, and Monda
+respectively when their named fonts are unavailable. These are approximate
+substitutes. Licensed sources take precedence. Other unavailable fonts use
+the default title font. The cache is generated locally
+and excluded from Git. Run the npm scripts so the sync runs before Next.js.
 
 ## Learn More
 

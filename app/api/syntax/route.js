@@ -7,6 +7,7 @@ import { calculateMeritDelta, ensureDocumentIds } from "../../lib/merit.js";
 import { applyEditorMerit } from "../../lib/merit-store.js";
 import {
   escapeRegex,
+  isBrandInfo,
   isLanguageInfo,
   sanitizeColumnsForStorage,
 } from "../../lib/syntax-validation.js";
@@ -62,12 +63,18 @@ export async function GET() {
       .toArray();
 
     return Response.json(
-      documents.map(({ _id, name, createdAt, updatedAt }) => ({
-        id: _id.toString(),
-        name,
-        createdAt,
-        updatedAt,
-      })),
+      documents.map((doc) => {
+        const languageInfo = doc.languageInfo;
+
+        return {
+          id: doc._id.toString(),
+          name: doc.name,
+          languageInfo,
+          brandInfo: doc.brandInfo ?? null,
+          createdAt: doc.createdAt,
+          updatedAt: doc.updatedAt,
+        };
+      }),
     );
   } catch (error) {
     logDatabaseError("GET /api/syntax", error);
@@ -98,6 +105,9 @@ export async function POST(request) {
   }
 
   const name = typeof payload?.name === "string" ? payload.name.trim() : "";
+  if (!isBrandInfo(payload?.brandInfo)) {
+    return Response.json({ error: "Invalid brandInfo" }, { status: 400 });
+  }
   if (!name || !Array.isArray(payload?.columns)) {
     return Response.json(
       { error: "name and columns are required" },
@@ -149,10 +159,14 @@ export async function POST(request) {
     }
 
     const now = new Date();
+    const languageInfo = payload.languageInfo;
+    const brandInfo = payload.brandInfo ?? { logo: null, color: null, typography: null };
+
     const result = await syntaxes.insertOne({
       name,
       columns,
-      ...(payload.languageInfo ? { languageInfo: payload.languageInfo } : {}),
+      brandInfo,
+      ...(languageInfo ? { languageInfo } : {}),
       contributors,
       createdAt: now,
       updatedAt: now,
@@ -163,6 +177,8 @@ export async function POST(request) {
         message: `"${name}" saved`,
         id: result.insertedId,
         columns,
+        brandInfo,
+        ...(languageInfo ? { languageInfo } : {}),
         merit: delta,
         admin,
       },

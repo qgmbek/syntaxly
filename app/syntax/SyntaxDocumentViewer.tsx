@@ -24,7 +24,7 @@ import LanguageInfoColumn, {
 } from "../components/LanguageInfoColumn/LanguageInfoColumn";
 
 import styles from "./syntax.module.css";
-import type { SyntaxDocument } from "../lib/syntax";
+import { brandTitleStyle, type SyntaxDocument } from "../lib/syntax";
 import type { ColumnData } from "./data";
 import { Arrow } from "../ui/HandDrawn";
 
@@ -471,6 +471,7 @@ export default function SyntaxDocumentViewer({
               aria-label={`Show information about ${document.name}`}
               aria-expanded={languageInfoOpen}
               style={{
+                ...brandTitleStyle(document.brandInfo?.typography),
                 "--name-font-size": `${Math.max(
                   8,
                   Math.min(
@@ -622,6 +623,7 @@ export default function SyntaxDocumentViewer({
       >
         <LanguageInfoColumn
           data={languageInfoOpen ? languageInfo : null}
+          brandInfo={document.brandInfo}
           contributors={document.contributors}
           onClose={closeLanguageInfo}
         />

@@ -2,10 +2,54 @@
 
 import type { ColumnData } from "../syntax/data";
 import type { LanguageInfoData } from "../components/LanguageInfoColumn/LanguageInfoColumn";
+import type { CSSProperties } from "react";
+import brandFontFallbacks from "./brand-font-fallbacks.json";
+
+export interface BrandColors {
+  primary: string;
+  secondary?: string;
+  text: string;
+}
+
+export interface BrandTypography {
+  fontFamily?: string;
+  fontWeight?: number;
+  letterSpacing?: string;
+  fontStyle?: "normal" | "italic";
+  description?: string;
+  source?: string;
+}
+
+export interface BrandInfo {
+  logo: string | null;
+  color: BrandColors | null;
+  typography: BrandTypography | null;
+}
+
+export function brandTitleStyle(typography?: BrandTypography | null): CSSProperties | undefined {
+  if (!typography?.fontFamily?.trim()) return undefined;
+  const family = typography.fontFamily.trim();
+  const fallback = (brandFontFallbacks as Record<string, string>)[family.toLowerCase()];
+  const fontFamily = [JSON.stringify(family), ...(fallback ? [JSON.stringify(fallback)] : []), "var(--font-display)"].join(", ");
+  return {
+    fontFamily,
+    ...(typography.fontWeight !== undefined ? { fontWeight: typography.fontWeight } : {}),
+    ...(typography.letterSpacing ? { letterSpacing: typography.letterSpacing } : {}),
+    ...(typography.fontStyle ? { fontStyle: typography.fontStyle } : {}),
+  };
+}
+
+export function brandImageSource(svg?: string | null): string | undefined {
+  return svg?.trimStart().startsWith("<svg")
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+    : undefined;
+}
 
 export interface SyntaxSummary {
   id: string;
   name: string;
+  languageInfo?: Partial<LanguageInfoData>;
+  brandInfo?: BrandInfo | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -17,7 +17,7 @@ import {
   SleepyMoon,
 } from "../../../app/ui/HandDrawn";
 
-import type { DocumentContributor } from "../../lib/syntax";
+import { brandImageSource, brandTitleStyle, type BrandInfo, type DocumentContributor } from "../../lib/syntax";
 
 export interface LanguageInfoData {
   name: string;
@@ -41,6 +41,7 @@ export interface LanguageInfoData {
 
 interface LanguageInfoColumnProps {
   data: LanguageInfoData | null;
+  brandInfo?: BrandInfo | null;
   contributors?: DocumentContributor[];
   onClose: () => void;
 }
@@ -75,6 +76,7 @@ const item = (k: number) => ({ "--k": k }) as CSSProperties;
 
 function LanguageInfoColumn({
   data,
+  brandInfo,
   contributors = [],
   onClose,
 }: LanguageInfoColumnProps) {
@@ -148,13 +150,19 @@ function LanguageInfoColumn({
             {rendered?.category?.trim() && (
               <div className={styles.categoryBadge}>{rendered.category}</div>
             )}
-            <div className={styles.headerName}>{rendered?.name ?? ""}</div>
+            <div className={styles.headerName} style={brandTitleStyle(brandInfo?.typography)}>{rendered?.name ?? ""}</div>
             {rendered?.tagline?.trim() && (
               <div className={styles.tagline}>{rendered.tagline}</div>
             )}
           </div>
 
-          {rendered && (
+          {brandImageSource(brandInfo?.logo) ? (
+            <img
+              src={brandImageSource(brandInfo?.logo)}
+              alt=""
+              className={styles.headerLogo}
+            />
+          ) : rendered && (
             <Doodle
               key={`doodle-${session}`}
               className={styles.doodle}
@@ -276,6 +284,18 @@ function LanguageInfoColumn({
                 <section className={styles.section} style={group(7)}>
                   <div className={styles.sectionLabel}>ecosystem</div>
                   <p className={styles.sectionText}>{rendered.ecosystem}</p>
+                </section>
+              )}
+
+              {brandInfo?.typography && (
+                <section className={styles.section} style={group(9)}>
+                  <div className={styles.sectionLabel}>brand typography</div>
+                  {brandInfo.typography.fontFamily && (
+                    <p className={styles.sectionText}>{brandInfo.typography.fontFamily}</p>
+                  )}
+                  {brandInfo.typography.description && (
+                    <p className={styles.sectionText}>{brandInfo.typography.description}</p>
+                  )}
                 </section>
               )}
 

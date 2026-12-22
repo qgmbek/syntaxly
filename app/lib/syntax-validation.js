@@ -1,3 +1,22 @@
+export function isBrandInfo(value) {
+  if (value === null || value === undefined) return true;
+  if (typeof value !== "object" || Array.isArray(value)) return false;
+  const svg = (item) => item == null || (typeof item === "string" && item.trimStart().startsWith("<svg"));
+  const color = value.color;
+  const typography = value.typography;
+  return svg(value.logo) &&
+    (color == null || (typeof color === "object" && !Array.isArray(color) &&
+      ["primary", "secondary", "text"].every((key) => color[key] == null ||
+        (typeof color[key] === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color[key]))))) &&
+    (typography == null || (typeof typography === "object" && !Array.isArray(typography) &&
+      (typography.description == null || typeof typography.description === "string") &&
+      (typography.source == null || typeof typography.source === "string") &&
+      (typography.fontFamily == null || typeof typography.fontFamily === "string") &&
+      (typography.fontWeight == null || Number.isFinite(typography.fontWeight)) &&
+      (typography.letterSpacing == null || typeof typography.letterSpacing === "string") &&
+      (typography.fontStyle == null || ["normal", "italic"].includes(typography.fontStyle))));
+}
+
 export function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -45,7 +64,12 @@ export function isLanguageInfo(value) {
         value[field].every((item) => typeof item === "string")),
   );
 
-  return validName && validStrings && validYear && validArrays;
+  return (
+    validName &&
+    validStrings &&
+    validYear &&
+    validArrays
+  );
 }
 
 export function sanitizeColumnsForStorage(columns) {

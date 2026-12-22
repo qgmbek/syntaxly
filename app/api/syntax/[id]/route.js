@@ -8,6 +8,7 @@ import { calculateMeritDelta, ensureDocumentIds } from "../../../lib/merit.js";
 import { applyEditorMerit, enrichContributors } from "../../../lib/merit-store.js";
 import {
   escapeRegex,
+  isBrandInfo,
   isLanguageInfo,
   sanitizeColumnsForStorage,
 } from "../../../lib/syntax-validation.js";
@@ -71,6 +72,9 @@ async function updateSyntaxDocument(request, { params }) {
   }
 
   const name = typeof payload?.name === "string" ? payload.name.trim() : "";
+  if (!isBrandInfo(payload?.brandInfo)) {
+    return Response.json({ error: "Invalid brandInfo" }, { status: 400 });
+  }
   if (!name || !Array.isArray(payload?.columns)) {
     return Response.json(
       { error: "name and columns are required" },
@@ -94,7 +98,7 @@ async function updateSyntaxDocument(request, { params }) {
     const syntaxes = db.collection("syntaxes");
     const current = await syntaxes.findOne(
       { _id: objectId },
-      { projection: { columns: 1, languageInfo: 1, contributors: 1 } },
+      { projection: { columns: 1, languageInfo: 1, contributors: 1, brandInfo: 1 } },
     );
 
     if (!current) {
@@ -131,16 +135,20 @@ async function updateSyntaxDocument(request, { params }) {
       );
     }
 
+    const nextLanguageInfo = payload.languageInfo ?? current.languageInfo ?? null;
+    const brandInfo = payload.brandInfo === undefined ? current.brandInfo : payload.brandInfo;
+
     const update = {
       name,
       columns: nextColumns,
       contributors,
+      ...(brandInfo !== undefined ? { brandInfo } : {}),
       updatedAt: new Date(),
-      ...(payload.languageInfo ? { languageInfo: payload.languageInfo } : {}),
+      ...(nextLanguageInfo ? { languageInfo: nextLanguageInfo } : {}),
     };
     const updateDocument = {
       $set: update,
-      ...(!payload.languageInfo ? { $unset: { languageInfo: "" } } : {}),
+      ...(!nextLanguageInfo ? { $unset: { languageInfo: "" } } : {}),
     };
     const result = await syntaxes.updateOne({ _id: objectId }, updateDocument);
     if (!result.matchedCount) {
@@ -150,6 +158,7 @@ async function updateSyntaxDocument(request, { params }) {
     return Response.json({
       message: `"${name}" updated`,
       columns: nextColumns,
+      ...(nextLanguageInfo ? { languageInfo: nextLanguageInfo } : {}),
       merit: delta,
       admin,
     });

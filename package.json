@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/sync-brand-fonts.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-brand-fonts.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "seed:admin": "node --env-file=.env scripts/seed-admin.mjs"
   },
   "dependencies": {
+    "@next/env": "16.2.6",
     "@tanstack/react-virtual": "^3.14.3",
     "framer-motion": "^14.12.0",
     "mongodb": "^7.9.1",

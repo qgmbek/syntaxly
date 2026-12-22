@@ -300,13 +300,13 @@ export default function Resources() {
                 here when a snippet isn&apos;t enough.
               </p>
 
-              <a
+              <Link
                 href="#list"
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Browse
                 <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -322,7 +322,7 @@ export default function Resources() {
                 const external = Boolean(r.host);
 
                 return external ? (
-                  <a
+                  <Link
                     key={r.name}
                     href={r.href}
                     className={styles.row}
@@ -347,7 +347,7 @@ export default function Resources() {
                       style={{ fontSize: 22, fontWeight: "bold" }}
                       aria-hidden="true"
                     />
-                  </a>
+                  </Link>
                 ) : (
                   <Link
                     key={r.name}

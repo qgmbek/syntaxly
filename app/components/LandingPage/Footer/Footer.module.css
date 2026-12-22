@@ -145,7 +145,8 @@
   rotate: calc(var(--col) * 1.2deg - 1.8deg);
 }
 
-.column a {
+.column a,
+.column .placeholder {
   position: relative;
   align-self: flex-start;
   padding-bottom: 6px;

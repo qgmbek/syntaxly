@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import type { CSSProperties } from "react";
 import styles from "./Us.module.css";
 
@@ -50,7 +52,7 @@ export default function Us() {
 
       <nav className={styles.grid} aria-label="About Syntaxly">
         {PAGES.map((p, i) => (
-          <a
+          <Link
             key={p.href}
             href={p.href}
             className={styles.tile}
@@ -73,7 +75,7 @@ export default function Us() {
             <span className={styles.go} aria-hidden="true">
               <i className="ri-arrow-right-up-line" />
             </span>
-          </a>
+          </Link>
         ))}
 
         <button

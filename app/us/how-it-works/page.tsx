@@ -428,13 +428,13 @@ export default function HowItWorks() {
                 ))}
               </p>
 
-              <a
+              <Link
                 href="#demo"
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Watch it run
                 <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

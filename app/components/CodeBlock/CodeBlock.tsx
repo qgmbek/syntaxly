@@ -100,7 +100,7 @@ function requestHighlight(
 function CodeBlock({
   code,
   language = "tsx",
-  fontSize = 14,
+  fontSize = 16,
 }: CodeBlockProps) {
   const cacheKey = `${language}\0${code}`;
   const [state, setState] = useState<{ key: string; html: string }>(() => ({

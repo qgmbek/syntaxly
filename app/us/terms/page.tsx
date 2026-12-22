@@ -373,7 +373,7 @@ export default function Terms() {
             />
 
             {SECTIONS.map((s, i) => (
-              <a
+              <Link
                 key={s.title}
                 href={`#s${i + 1}`}
                 onClick={go(i)}
@@ -387,7 +387,7 @@ export default function Terms() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {s.title}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>

@@ -175,7 +175,7 @@ function Column({
   activeBlockIndex,
   compact = false,
   columnIndex = 0,
-  fontSize = 14,
+  fontSize = 16,
 }: ColumnProps) {
   const cappedIndex = Math.min(columnIndex, 5);
   const delay = compact ? `${cappedIndex * 22}ms` : `${cappedIndex * 16}ms`;

@@ -19,7 +19,6 @@ import {
 
 import {
   brandDarkSurfaceAccent,
-  brandFontFamily,
   brandImageSource,
   brandTitleStyle,
   contrastInkFor,
@@ -113,9 +112,8 @@ function LanguageInfoColumn({
   const headerInk = brandColor?.primary
     ? brandColor.text || contrastInkFor(brandColor.primary)
     : undefined;
-  const brandFont = brandFontFamily(brandInfo?.typography);
   const brandVars =
-    brandColor?.primary || brandFont
+    brandColor?.primary
       ? ({
           ...(brandColor?.primary ? { "--brand-primary": brandColor.primary } : {}),
           ...(brandColor?.secondary ? { "--brand-secondary": brandColor.secondary } : {}),
@@ -124,7 +122,6 @@ function LanguageInfoColumn({
           ...(brandColor?.primary
             ? { "--brand-surface": `color-mix(in srgb, ${brandColor.primary} 15%, #0d0d14)` }
             : {}),
-          ...(brandFont ? { "--brand-font": brandFont } : {}),
         } as CSSProperties)
       : undefined;
   const logoSrc = brandImageSource(brandInfo?.logo);
@@ -179,7 +176,7 @@ function LanguageInfoColumn({
             {rendered?.category?.trim() && (
               <div className={styles.categoryBadge}>{rendered.category}</div>
             )}
-            <div className={styles.headerName} style={brandTitleStyle(brandInfo?.typography)}>{rendered?.name ?? ""}</div>
+            <div className={styles.headerName}>{rendered?.name ?? ""}</div>
             {rendered?.tagline?.trim() && (
               <div className={styles.tagline}>{rendered.tagline}</div>
             )}

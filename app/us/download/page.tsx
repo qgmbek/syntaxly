@@ -292,11 +292,11 @@ export default function Download() {
                   <i className="ri-arrow-right-up-line" style={{ fontSize: 18, fontWeight: "bold" }} />
                 </Link>
 
-                <a href="#bench" className={styles.jump}>
+                <Link href="#bench" className={styles.jump}>
                   see the bench
                   <i className="ri-arrow-down-line" style={{ fontSize: 20, fontWeight: "bold" }} />
                   <Underline sweep hover />
-                </a>
+                </Link>
               </div>
             </div>
           </div>

@@ -256,11 +256,20 @@ export default function Footer() {
               {column.links.map((link, row) => {
                 const style = { "--row": row } as CSSProperties;
 
-                return link.external || link.href === "" ? (
-                  <a
+                if (!link.href) {
+                  return (
+                    <span key={link.label} className={styles.placeholder} style={style}>
+                      {link.label}
+                      <Underline sweep hover />
+                    </span>
+                  );
+                }
+
+                return link.external ? (
+                  <Link
                     key={link.label}
                     style={style}
-                    href={link.href || undefined}
+                    href={link.href}
                     {...(link.external
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
@@ -272,7 +281,7 @@ export default function Footer() {
                       </span>
                     )}
                     <Underline sweep hover />
-                  </a>
+                  </Link>
                 ) : (
                   <Link key={link.label} style={style} href={link.href}>
                     {link.label}

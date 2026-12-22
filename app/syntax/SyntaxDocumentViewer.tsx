@@ -24,7 +24,7 @@ import LanguageInfoColumn, {
 } from "../components/LanguageInfoColumn/LanguageInfoColumn";
 
 import styles from "./syntax.module.css";
-import { brandTitleStyle, type SyntaxDocument } from "../lib/syntax";
+import type { SyntaxDocument } from "../lib/syntax";
 import type { ColumnData } from "./data";
 import { Arrow } from "../ui/HandDrawn";
 
@@ -86,7 +86,7 @@ export default function SyntaxDocumentViewer({
 }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [compact, setCompact] = useState(false);
-  const [fontSize, setFontSize] = useState(14);
+  const [fontSize, setFontSize] = useState(16);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [uniqueOnly, setUniqueOnly] = useState(false);
@@ -471,7 +471,6 @@ export default function SyntaxDocumentViewer({
               aria-label={`Show information about ${document.name}`}
               aria-expanded={languageInfoOpen}
               style={{
-                ...brandTitleStyle(document.brandInfo?.typography),
                 ...(document.brandInfo?.color?.primary
                   ? { "--brand-active-color": document.brandInfo.color.primary }
                   : {}),

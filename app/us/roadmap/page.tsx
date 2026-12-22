@@ -444,13 +444,13 @@ export default function Roadmap() {
 
               <span className={styles.updated}>updated {UPDATED}</span>
 
-              <a
+              <Link
                 href="#trail"
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Follow the trail
                 <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

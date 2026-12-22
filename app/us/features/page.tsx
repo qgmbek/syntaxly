@@ -677,12 +677,12 @@ export default function Features() {
                 ))}
               </p>
 
-              <a
+              <Link
                 href="#big"
                 className={`${styles.btn} ${styles.btnA} ${styles.heroBtn}`}
               >
                 Try them <i className="ri-arrow-down-line" style={{ fontSize: 18, fontWeight: "bold" }} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

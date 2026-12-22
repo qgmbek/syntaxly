@@ -242,7 +242,7 @@ export default function Hero() {
           </Link>
 
           <Link
-            href="/syntax"
+            href="/us/how-it-works"
             className={`${styles.button} ${styles.learnButton}`}
           >
             Learn Syntaxly

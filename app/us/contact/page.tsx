@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   useEffect,
   useRef,
@@ -211,7 +213,7 @@ export default function Contact() {
         <div className={styles.tiles}>
           {ITEMS.map((item, index) =>
             item.href ? (
-              <a
+              <Link
                 key={item.id}
                 href={item.href}
                 target="_blank"
@@ -221,7 +223,7 @@ export default function Contact() {
                 aria-label={`${item.label}: ${item.value}`}
               >
                 {body(item)}
-              </a>
+              </Link>
             ) : (
               <button
                 key={item.id}

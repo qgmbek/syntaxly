@@ -86,7 +86,7 @@ export default function SyntaxDocumentViewer({
 }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [compact, setCompact] = useState(false);
-  const [fontSize, setFontSize] = useState(16);
+  const [fontSize, setFontSize] = useState(14);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [uniqueOnly, setUniqueOnly] = useState(false);
@@ -472,6 +472,9 @@ export default function SyntaxDocumentViewer({
               aria-expanded={languageInfoOpen}
               style={{
                 ...brandTitleStyle(document.brandInfo?.typography),
+                ...(document.brandInfo?.color?.primary
+                  ? { "--brand-active-color": document.brandInfo.color.primary }
+                  : {}),
                 "--name-font-size": `${Math.max(
                   8,
                   Math.min(
@@ -655,6 +658,7 @@ export default function SyntaxDocumentViewer({
                     ? selected.explanation
                     : null
                 }
+                brandColor={document.brandInfo?.color}
                 onClose={closeSelection}
               />
             )}

@@ -3,6 +3,7 @@
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import styles from "./ExplanationColumn.module.css";
 import { getOriginMeta, type OriginTag } from "../../lib/origin";
+import { contrastInkFor, type BrandColors } from "../../lib/syntax";
 import {
   Smiley,
   Sparkle,
@@ -32,6 +33,7 @@ export interface ExplanationData {
 
 interface ExplanationColumnProps {
   data: ExplanationData | null;
+  brandColor?: BrandColors | null;
   onClose: () => void;
 }
 
@@ -102,6 +104,7 @@ const at = (n: number) => ({ "--s": n }) as CSSProperties;
 
 function ExplanationColumn({
   data,
+  brandColor,
   onClose,
 }: ExplanationColumnProps) {
   const [visible, setVisible] = useState(false);
@@ -125,6 +128,17 @@ function ExplanationColumn({
   const seed = rendered ? titleSeed(rendered.blockTitle) : 0;
   const Doodle = DOODLES[seed % DOODLES.length];
   const originMeta = getOriginMeta(rendered?.origin);
+  const tipBg = brandColor?.primary?.trim() || undefined;
+  const tipInk = tipBg
+    ? brandColor?.text?.trim() || contrastInkFor(tipBg)
+    : undefined;
+  const tipTape = brandColor?.secondary?.trim() || undefined;
+  const tipStyle = {
+    ...at(3),
+    ...(tipBg ? { "--tip-bg": tipBg } : {}),
+    ...(tipInk ? { "--tip-ink": tipInk } : {}),
+    ...(tipTape ? { "--tip-tape": tipTape } : {}),
+  } as CSSProperties;
 
   return (
     <div
@@ -199,7 +213,7 @@ function ExplanationColumn({
               {rendered.tip?.trim() && (
                 <section
                   className={`${styles.section} ${styles.tipSection}`}
-                  style={at(3)}
+                  style={tipStyle}
                 >
                   <div className={styles.sectionLabel}>tip</div>
                   <p className={styles.sectionText}>{rendered.tip}</p>

@@ -176,7 +176,7 @@
   position: relative;
   margin-top: 14px;
   padding: 18px 16px 14px;
-  background: var(--h-butter);
+  background: var(--tip-bg, var(--h-butter));
   border-radius: 4px 4px 14px 4px;
   rotate: -1deg;
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
@@ -191,7 +191,7 @@
   height: 20px;
   margin-left: -32px;
   rotate: 3deg;
-  background: color-mix(in srgb, var(--h-cyan) 75%, transparent);
+  background: color-mix(in srgb, var(--tip-tape, var(--h-cyan)) 75%, transparent);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -207,11 +207,11 @@
 }
 
 .tipSection .sectionLabel {
-  color: var(--ink);
+  color: var(--tip-ink, var(--ink));
 }
 
 .tipSection .sectionText {
-  color: var(--ink);
+  color: var(--tip-ink, var(--ink));
 }
 
 .metaGroup {

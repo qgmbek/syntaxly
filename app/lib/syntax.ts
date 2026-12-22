@@ -26,16 +26,21 @@ export interface BrandInfo {
   typography: BrandTypography | null;
 }
 
-export function brandTitleStyle(typography?: BrandTypography | null): CSSProperties | undefined {
+export function brandFontFamily(typography?: BrandTypography | null): string | undefined {
   if (!typography?.fontFamily?.trim()) return undefined;
   const family = typography.fontFamily.trim();
   const fallback = (brandFontFallbacks as Record<string, string>)[family.toLowerCase()];
-  const fontFamily = [JSON.stringify(family), ...(fallback ? [JSON.stringify(fallback)] : []), "var(--font-display)"].join(", ");
+  return [JSON.stringify(family), ...(fallback ? [JSON.stringify(fallback)] : []), "var(--font-display)"].join(", ");
+}
+
+export function brandTitleStyle(typography?: BrandTypography | null): CSSProperties | undefined {
+  const fontFamily = brandFontFamily(typography);
+  if (!fontFamily) return undefined;
   return {
     fontFamily,
-    ...(typography.fontWeight !== undefined ? { fontWeight: typography.fontWeight } : {}),
-    ...(typography.letterSpacing ? { letterSpacing: typography.letterSpacing } : {}),
-    ...(typography.fontStyle ? { fontStyle: typography.fontStyle } : {}),
+    ...(typography?.fontWeight !== undefined ? { fontWeight: typography.fontWeight } : {}),
+    ...(typography?.letterSpacing ? { letterSpacing: typography.letterSpacing } : {}),
+    ...(typography?.fontStyle ? { fontStyle: typography.fontStyle } : {}),
   };
 }
 
@@ -43,6 +48,75 @@ export function brandImageSource(svg?: string | null): string | undefined {
   return svg?.trimStart().startsWith("<svg")
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     : undefined;
+}
+
+function parseHexColor(hex?: string | null): [number, number, number] | null {
+  if (typeof hex !== "string") return null;
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return null;
+  const raw = match[1];
+  const full =
+    raw.length === 3
+      ? `${raw[0]}${raw[0]}${raw[1]}${raw[1]}${raw[2]}${raw[2]}`
+      : raw;
+  return [
+    Number.parseInt(full.slice(0, 2), 16),
+    Number.parseInt(full.slice(2, 4), 16),
+    Number.parseInt(full.slice(4, 6), 16),
+  ];
+}
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  const linear = rgb.map((channel) => {
+    const c = channel / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function rgbChroma(rgb: [number, number, number]): number {
+  return Math.max(...rgb) - Math.min(...rgb);
+}
+
+export function contrastInkFor(hex?: string | null, fallback = "#171717"): string {
+  const rgb = parseHexColor(hex);
+  if (!rgb) return fallback;
+  const lum = relativeLuminance(rgb);
+  const darkContrast = (lum + 0.05) / (0.0074 + 0.05);
+  const lightContrast = (1.0 + 0.05) / (lum + 0.05);
+  return darkContrast >= lightContrast ? "#171717" : "#fffefb";
+}
+
+export function brandDarkSurfaceAccent(color?: BrandColors | null): {
+  accent: string;
+  accentInk: string;
+} | null {
+  if (!color?.primary) return null;
+  const primaryRgb = parseHexColor(color.primary);
+  const secondaryRgb = parseHexColor(color.secondary);
+
+  if (primaryRgb && relativeLuminance(primaryRgb) >= 0.2) {
+    return {
+      accent: color.primary,
+      accentInk: color.text || contrastInkFor(color.primary),
+    };
+  }
+
+  const primaryNeutral = !primaryRgb || rgbChroma(primaryRgb) < 25;
+  const secondaryBright = secondaryRgb && relativeLuminance(secondaryRgb) >= 0.2;
+  const secondaryChromatic = secondaryRgb && rgbChroma(secondaryRgb) >= 25;
+
+  if (secondaryBright && (secondaryChromatic || primaryNeutral)) {
+    return {
+      accent: color.secondary!,
+      accentInk: contrastInkFor(color.secondary),
+    };
+  }
+
+  return {
+    accent: `color-mix(in srgb, ${color.primary} 62%, #ffffff)`,
+    accentInk: "#171717",
+  };
 }
 
 export interface SyntaxSummary {

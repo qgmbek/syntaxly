@@ -17,7 +17,15 @@ import {
   SleepyMoon,
 } from "../../../app/ui/HandDrawn";
 
-import { brandImageSource, brandTitleStyle, type BrandInfo, type DocumentContributor } from "../../lib/syntax";
+import {
+  brandDarkSurfaceAccent,
+  brandFontFamily,
+  brandImageSource,
+  brandTitleStyle,
+  contrastInkFor,
+  type BrandInfo,
+  type DocumentContributor,
+} from "../../lib/syntax";
 
 export interface LanguageInfoData {
   name: string;
@@ -100,6 +108,26 @@ function LanguageInfoColumn({
 
   const seed = rendered ? seedOf(rendered.name) : 0;
   const Doodle = DOODLES[seed % DOODLES.length];
+  const brandColor = brandInfo?.color;
+  const accentPair = brandDarkSurfaceAccent(brandColor);
+  const headerInk = brandColor?.primary
+    ? brandColor.text || contrastInkFor(brandColor.primary)
+    : undefined;
+  const brandFont = brandFontFamily(brandInfo?.typography);
+  const brandVars =
+    brandColor?.primary || brandFont
+      ? ({
+          ...(brandColor?.primary ? { "--brand-primary": brandColor.primary } : {}),
+          ...(brandColor?.secondary ? { "--brand-secondary": brandColor.secondary } : {}),
+          ...(headerInk ? { "--brand-header-ink": headerInk } : {}),
+          ...(accentPair ? { "--brand-accent": accentPair.accent, "--brand-accent-ink": accentPair.accentInk } : {}),
+          ...(brandColor?.primary
+            ? { "--brand-surface": `color-mix(in srgb, ${brandColor.primary} 15%, #0d0d14)` }
+            : {}),
+          ...(brandFont ? { "--brand-font": brandFont } : {}),
+        } as CSSProperties)
+      : undefined;
+  const logoSrc = brandImageSource(brandInfo?.logo);
 
   const stats = rendered
     ? [
@@ -143,6 +171,7 @@ function LanguageInfoColumn({
     <div
       className={`${styles.wrapper} ${visible ? styles.open : ""}`}
       aria-hidden={!visible}
+      style={brandVars}
     >
       <div className={styles.column}>
         <div className={styles.header}>
@@ -156,12 +185,14 @@ function LanguageInfoColumn({
             )}
           </div>
 
-          {brandImageSource(brandInfo?.logo) ? (
-            <img
-              src={brandImageSource(brandInfo?.logo)}
-              alt=""
-              className={styles.headerLogo}
-            />
+          {logoSrc ? (
+            <div className={styles.headerLogoFrame}>
+              <img
+                src={logoSrc}
+                alt=""
+                className={styles.headerLogo}
+              />
+            </div>
           ) : rendered && (
             <Doodle
               key={`doodle-${session}`}
@@ -288,19 +319,33 @@ function LanguageInfoColumn({
               )}
 
               {brandInfo?.typography && (
-                <section className={styles.section} style={group(9)}>
+                <section className={styles.section} style={group(8)}>
                   <div className={styles.sectionLabel}>brand typography</div>
-                  {brandInfo.typography.fontFamily && (
-                    <p className={styles.sectionText}>{brandInfo.typography.fontFamily}</p>
-                  )}
-                  {brandInfo.typography.description && (
-                    <p className={styles.sectionText}>{brandInfo.typography.description}</p>
-                  )}
+                  <div className={styles.typographyCard}>
+                    {brandInfo.typography.fontFamily && (
+                      <div
+                        className={styles.typographySpecimen}
+                        style={brandTitleStyle(brandInfo.typography)}
+                      >
+                        {brandInfo.typography.fontFamily}
+                      </div>
+                    )}
+                    {brandInfo.typography.description && (
+                      <p className={styles.sectionText}>
+                        {brandInfo.typography.description}
+                      </p>
+                    )}
+                    {brandInfo.typography.source && (
+                      <span className={styles.typographySource}>
+                        {brandInfo.typography.source}
+                      </span>
+                    )}
+                  </div>
                 </section>
               )}
 
               {contributors.length > 0 && (
-                <section className={styles.section} style={group(8)}>
+                <section className={styles.section} style={group(9)}>
                   <div className={styles.sectionLabel}>contributors</div>
                   <div className={styles.contributorList}>
                     {contributors.map((contributor, i) => (

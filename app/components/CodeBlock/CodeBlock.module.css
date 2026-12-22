@@ -12,12 +12,22 @@
   background: transparent !important;
   height: 100%;
   overflow: visible;
-  line-height: 1.6;
+  font-family: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
   min-width: max-content;
 }
 
 .code :global(code) {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.code :global(code span) {
+  font-weight: 400 !important;
 }
 
 .code::-webkit-scrollbar {

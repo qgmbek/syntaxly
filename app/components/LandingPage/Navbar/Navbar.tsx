@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import {
   useEffect,
   useRef,
@@ -196,11 +198,13 @@ export default function Navbar() {
     resizeObserver.observe(document.documentElement);
 
     update();
+    const stopHistory = onHistoryRestore(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
 
     return () => {
       resizeObserver.disconnect();
+      stopHistory();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       if (frame) cancelAnimationFrame(frame);

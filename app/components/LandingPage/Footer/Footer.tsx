@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import { useState, useRef, useEffect, MouseEvent, CSSProperties } from "react";
 import Link from "next/link";
 
@@ -165,12 +167,14 @@ export default function Footer() {
     resizeObserver.observe(node);
 
     update();
+    const stopHistory = onHistoryRestore(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
 
     return () => {
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      stopHistory();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
     };

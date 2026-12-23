@@ -116,13 +116,39 @@ export default function Hero() {
       rafId = requestAnimationFrame(updateScroll);
     };
 
+    // History navigation may restore the scroll position after React mounts.
+    // Recheck after the browser has had a chance to restore the viewport.
+    let restoreFrame = 0;
+    let restoreTimer = 0;
+    const syncRestoredScroll = () => {
+      handleScroll();
+      if (restoreFrame) cancelAnimationFrame(restoreFrame);
+      if (restoreTimer) window.clearTimeout(restoreTimer);
+      restoreFrame = requestAnimationFrame(() => {
+        restoreFrame = requestAnimationFrame(() => {
+          restoreFrame = 0;
+          handleScroll();
+        });
+      });
+      restoreTimer = window.setTimeout(handleScroll, 150);
+    };
+
     updateScroll();
+    syncRestoredScroll();
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("pageshow", syncRestoredScroll);
+    window.addEventListener("popstate", syncRestoredScroll);
+    window.addEventListener("resize", handleScroll);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      if (restoreFrame) cancelAnimationFrame(restoreFrame);
+      if (restoreTimer) window.clearTimeout(restoreTimer);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("pageshow", syncRestoredScroll);
+      window.removeEventListener("popstate", syncRestoredScroll);
+      window.removeEventListener("resize", handleScroll);
     };
   }, []);
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import {
   useState,
   useRef,
@@ -95,10 +97,12 @@ export default function BentoCards() {
     };
 
     update();
+    const stopHistory = onHistoryRestore(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      stopHistory();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);

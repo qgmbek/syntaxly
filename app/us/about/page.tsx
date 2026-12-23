@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import {
   useEffect,
   useRef,
@@ -138,10 +140,12 @@ export default function About() {
     };
 
     update();
+    const stopHistory = onHistoryRestore(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
     return () => {
+      stopHistory();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);

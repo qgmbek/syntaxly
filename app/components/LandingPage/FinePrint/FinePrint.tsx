@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./FinePrint.module.css";
 import HandwrittenText from "@/app/ui/HandwrittenText";
@@ -114,10 +116,12 @@ export default function FinePrint() {
     };
 
     update();
+    const stopHistory = onHistoryRestore(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      stopHistory();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);

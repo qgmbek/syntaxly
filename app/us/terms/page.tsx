@@ -1,5 +1,7 @@
 "use client";
 
+import { onHistoryRestore } from "@/app/utils/onHistoryRestore";
+
 import {
   Fragment,
   useEffect,
@@ -226,11 +228,13 @@ export default function Terms() {
 
     update();
 
+    const stopHistory = onHistoryRestore(update);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
 
     return () => {
       cancelAnimationFrame(raf);
+      stopHistory();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };

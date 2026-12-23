@@ -52,7 +52,9 @@ interface StoredTheme {
 }
 
 export function isThemeId(value: unknown): value is ThemeId {
-  return value === "default" || value === "monochrome" || value === "satisfying-fun";
+  return (
+    value === "default" || value === "monochrome" || value === "satisfying-fun"
+  );
 }
 
 export function loadTheme(): ThemeId {

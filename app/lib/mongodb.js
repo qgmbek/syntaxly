@@ -23,8 +23,11 @@ function isMongoConnectionError(error) {
   }
 
   const serverErrors = error.reason?.servers;
-  return serverErrors instanceof Map && [...serverErrors.values()].some(
-    (server) => isMongoConnectionError(server.error),
+  return (
+    serverErrors instanceof Map &&
+    [...serverErrors.values()].some((server) =>
+      isMongoConnectionError(server.error),
+    )
   );
 }
 

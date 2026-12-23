@@ -17,7 +17,11 @@ function sign(value) {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }
 
-export function createAdminSession(adminId, permission = "EDITOR", adminName = "") {
+export function createAdminSession(
+  adminId,
+  permission = "EDITOR",
+  adminName = "",
+) {
   if (!ADMIN_PERMISSIONS.has(permission)) return null;
 
   const payload = Buffer.from(
@@ -103,7 +107,10 @@ export function hasUltimatePermission(request) {
   return getAdminSession(request)?.permission === "ULTIMATE";
 }
 
-export function adminSessionCookie(token, secure = process.env.NODE_ENV === "production") {
+export function adminSessionCookie(
+  token,
+  secure = process.env.NODE_ENV === "production",
+) {
   return [
     `${ADMIN_SESSION_COOKIE}=${token}`,
     "Path=/",
@@ -114,7 +121,9 @@ export function adminSessionCookie(token, secure = process.env.NODE_ENV === "pro
   ].join("; ");
 }
 
-export function clearedAdminSessionCookie(secure = process.env.NODE_ENV === "production") {
+export function clearedAdminSessionCookie(
+  secure = process.env.NODE_ENV === "production",
+) {
   return [
     `${ADMIN_SESSION_COOKIE}=`,
     "Path=/",

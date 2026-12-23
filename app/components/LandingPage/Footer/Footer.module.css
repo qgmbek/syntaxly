@@ -2,10 +2,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mx: 50%;
   --my: 30%;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  height: 80vh;
+  position: relative;
+  min-height: 80vh;
   width: 100%;
   overflow: hidden;
   background:

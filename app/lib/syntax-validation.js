@@ -1,20 +1,37 @@
 export function isBrandInfo(value) {
   if (value === null || value === undefined) return true;
   if (typeof value !== "object" || Array.isArray(value)) return false;
-  const svg = (item) => item == null || (typeof item === "string" && item.trimStart().startsWith("<svg"));
+  const svg = (item) =>
+    item == null ||
+    (typeof item === "string" && item.trimStart().startsWith("<svg"));
   const color = value.color;
   const typography = value.typography;
-  return svg(value.logo) &&
-    (color == null || (typeof color === "object" && !Array.isArray(color) &&
-      ["primary", "secondary", "text"].every((key) => color[key] == null ||
-        (typeof color[key] === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color[key]))))) &&
-    (typography == null || (typeof typography === "object" && !Array.isArray(typography) &&
-      (typography.description == null || typeof typography.description === "string") &&
-      (typography.source == null || typeof typography.source === "string") &&
-      (typography.fontFamily == null || typeof typography.fontFamily === "string") &&
-      (typography.fontWeight == null || Number.isFinite(typography.fontWeight)) &&
-      (typography.letterSpacing == null || typeof typography.letterSpacing === "string") &&
-      (typography.fontStyle == null || ["normal", "italic"].includes(typography.fontStyle))));
+  return (
+    svg(value.logo) &&
+    (color == null ||
+      (typeof color === "object" &&
+        !Array.isArray(color) &&
+        ["primary", "secondary", "text"].every(
+          (key) =>
+            color[key] == null ||
+            (typeof color[key] === "string" &&
+              /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color[key])),
+        ))) &&
+    (typography == null ||
+      (typeof typography === "object" &&
+        !Array.isArray(typography) &&
+        (typography.description == null ||
+          typeof typography.description === "string") &&
+        (typography.source == null || typeof typography.source === "string") &&
+        (typography.fontFamily == null ||
+          typeof typography.fontFamily === "string") &&
+        (typography.fontWeight == null ||
+          Number.isFinite(typography.fontWeight)) &&
+        (typography.letterSpacing == null ||
+          typeof typography.letterSpacing === "string") &&
+        (typography.fontStyle == null ||
+          ["normal", "italic"].includes(typography.fontStyle))))
+  );
 }
 
 export function escapeRegex(value) {
@@ -37,11 +54,7 @@ export const LANGUAGE_INFO_STRING_FIELDS = [
   "ecosystem",
 ];
 
-export const LANGUAGE_INFO_ARRAY_FIELDS = [
-  "usedBy",
-  "keyFeatures",
-  "useCases",
-];
+export const LANGUAGE_INFO_ARRAY_FIELDS = ["usedBy", "keyFeatures", "useCases"];
 
 export function isLanguageInfo(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -64,12 +77,7 @@ export function isLanguageInfo(value) {
         value[field].every((item) => typeof item === "string")),
   );
 
-  return (
-    validName &&
-    validStrings &&
-    validYear &&
-    validArrays
-  );
+  return validName && validStrings && validYear && validArrays;
 }
 
 export function sanitizeColumnsForStorage(columns) {
@@ -127,23 +135,23 @@ export function sanitizeColumnsForStorage(columns) {
           code: typeof block.code === "string" ? block.code : "",
           language: typeof block.language === "string" ? block.language : "",
           ...(block.unique === true ? { unique: true } : {}),
-            ...(blockOrigin ? { origin: blockOrigin } : {}),
-            explanation: {
-              blockTitle:
-                typeof rawExpl.blockTitle === "string"
-                  ? rawExpl.blockTitle
-                  : typeof block.title === "string"
-                    ? block.title
-                    : "",
-              what: typeof rawExpl.what === "string" ? rawExpl.what : "",
-              how: typeof rawExpl.how === "string" ? rawExpl.how : "",
-              example: typeof rawExpl.example === "string" ? rawExpl.example : "",
-              tip: typeof rawExpl.tip === "string" ? rawExpl.tip : "",
-              version: typeof rawExpl.version === "string" ? rawExpl.version : "",
-              ...(explOrigin ? { origin: explOrigin } : {}),
-              ...(difficulty ? { difficulty } : {}),
-              ...(memoryUsage !== null ? { memoryUsage } : {}),
-            },
+          ...(blockOrigin ? { origin: blockOrigin } : {}),
+          explanation: {
+            blockTitle:
+              typeof rawExpl.blockTitle === "string"
+                ? rawExpl.blockTitle
+                : typeof block.title === "string"
+                  ? block.title
+                  : "",
+            what: typeof rawExpl.what === "string" ? rawExpl.what : "",
+            how: typeof rawExpl.how === "string" ? rawExpl.how : "",
+            example: typeof rawExpl.example === "string" ? rawExpl.example : "",
+            tip: typeof rawExpl.tip === "string" ? rawExpl.tip : "",
+            version: typeof rawExpl.version === "string" ? rawExpl.version : "",
+            ...(explOrigin ? { origin: explOrigin } : {}),
+            ...(difficulty ? { difficulty } : {}),
+            ...(memoryUsage !== null ? { memoryUsage } : {}),
+          },
         };
       }),
     };

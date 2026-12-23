@@ -8,10 +8,6 @@ const DEFAULT_ADMIN_PROJECTION = {
   stats: 1,
 };
 
-/**
- * Resolves an admin document from a signed session regardless of whether
- * MongoDB stores `_id` as an ObjectId, string, or number.
- */
 export async function findAdminForSession(
   db,
   session,
@@ -59,11 +55,12 @@ export async function findAdminForSession(
   return null;
 }
 
-/**
- * Applies a merit delta to an admin/editor record and merges updated
- * contributor totals for a syntax document.
- */
-export async function applyEditorMerit(db, session, delta, existingContributors = []) {
+export async function applyEditorMerit(
+  db,
+  session,
+  delta,
+  existingContributors = [],
+) {
   const admin = await findAdminForSession(db, session);
   if (!admin) {
     return { admin: null, contributors: existingContributors };
@@ -79,7 +76,8 @@ export async function applyEditorMerit(db, session, delta, existingContributors 
   const nextPoints = Math.max(0, currentPoints + delta.points);
   const levelInfo = getEditorLevel(nextPoints);
 
-  const prevStats = admin.stats && typeof admin.stats === "object" ? admin.stats : {};
+  const prevStats =
+    admin.stats && typeof admin.stats === "object" ? admin.stats : {};
   const nextStats = {
     columnsAdded: (prevStats.columnsAdded || 0) + delta.columnsAdded,
     boxesAdded: (prevStats.boxesAdded || 0) + delta.boxesAdded,
@@ -87,7 +85,8 @@ export async function applyEditorMerit(db, session, delta, existingContributors 
     charsAdded: (prevStats.charsAdded || 0) + delta.charsAdded,
     deletions: (prevStats.deletions || 0) + delta.deletions,
     typoUpdates: (prevStats.typoUpdates || 0) + delta.typoUpdates,
-    shortWordUpdates: (prevStats.shortWordUpdates || 0) + delta.shortWordUpdates,
+    shortWordUpdates:
+      (prevStats.shortWordUpdates || 0) + delta.shortWordUpdates,
   };
 
   await admins.updateOne(
@@ -110,7 +109,9 @@ export async function applyEditorMerit(db, session, delta, existingContributors 
     delta.charsAdded > 0 ||
     delta.deletions > 0;
 
-  const list = Array.isArray(existingContributors) ? [...existingContributors] : [];
+  const list = Array.isArray(existingContributors)
+    ? [...existingContributors]
+    : [];
   if (hasActivity) {
     const idx = list.findIndex(
       (c) => c && (c.adminId === adminIdStr || c.name === admin.name),
@@ -158,10 +159,6 @@ export async function applyEditorMerit(db, session, delta, existingContributors 
   };
 }
 
-/**
- * Enriches document contributor entries with live editor level and total merit
- * from the admins collection (never exposing passwords).
- */
 export async function enrichContributors(db, contributors) {
   if (!Array.isArray(contributors) || contributors.length === 0) return [];
 

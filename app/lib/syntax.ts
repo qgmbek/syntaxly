@@ -26,20 +26,34 @@ export interface BrandInfo {
   typography: BrandTypography | null;
 }
 
-export function brandFontFamily(typography?: BrandTypography | null): string | undefined {
+export function brandFontFamily(
+  typography?: BrandTypography | null,
+): string | undefined {
   if (!typography?.fontFamily?.trim()) return undefined;
   const family = typography.fontFamily.trim();
-  const fallback = (brandFontFallbacks as Record<string, string>)[family.toLowerCase()];
-  return [JSON.stringify(family), ...(fallback ? [JSON.stringify(fallback)] : []), "var(--font-display)"].join(", ");
+  const fallback = (brandFontFallbacks as Record<string, string>)[
+    family.toLowerCase()
+  ];
+  return [
+    JSON.stringify(family),
+    ...(fallback ? [JSON.stringify(fallback)] : []),
+    "var(--font-display)",
+  ].join(", ");
 }
 
-export function brandTitleStyle(typography?: BrandTypography | null): CSSProperties | undefined {
+export function brandTitleStyle(
+  typography?: BrandTypography | null,
+): CSSProperties | undefined {
   const fontFamily = brandFontFamily(typography);
   if (!fontFamily) return undefined;
   return {
     fontFamily,
-    ...(typography?.fontWeight !== undefined ? { fontWeight: typography.fontWeight } : {}),
-    ...(typography?.letterSpacing ? { letterSpacing: typography.letterSpacing } : {}),
+    ...(typography?.fontWeight !== undefined
+      ? { fontWeight: typography.fontWeight }
+      : {}),
+    ...(typography?.letterSpacing
+      ? { letterSpacing: typography.letterSpacing }
+      : {}),
     ...(typography?.fontStyle ? { fontStyle: typography.fontStyle } : {}),
   };
 }
@@ -78,7 +92,10 @@ function rgbChroma(rgb: [number, number, number]): number {
   return Math.max(...rgb) - Math.min(...rgb);
 }
 
-export function contrastInkFor(hex?: string | null, fallback = "#171717"): string {
+export function contrastInkFor(
+  hex?: string | null,
+  fallback = "#171717",
+): string {
   const rgb = parseHexColor(hex);
   if (!rgb) return fallback;
   const lum = relativeLuminance(rgb);
@@ -103,7 +120,8 @@ export function brandDarkSurfaceAccent(color?: BrandColors | null): {
   }
 
   const primaryNeutral = !primaryRgb || rgbChroma(primaryRgb) < 25;
-  const secondaryBright = secondaryRgb && relativeLuminance(secondaryRgb) >= 0.2;
+  const secondaryBright =
+    secondaryRgb && relativeLuminance(secondaryRgb) >= 0.2;
   const secondaryChromatic = secondaryRgb && rgbChroma(secondaryRgb) >= 25;
 
   if (secondaryBright && (secondaryChromatic || primaryNeutral)) {

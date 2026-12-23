@@ -197,8 +197,8 @@ function formatName(name: string): string {
   return trimmed;
 }
 
-function roleLabel(permission: "ULTIMATE" | "EDITOR"): string {
-  return permission === "ULTIMATE" ? "Steward" : "Contributor";
+function roleLabel(permission: string): string {
+  return permission === "SUPREME" ? "Supreme" : "Contributor";
 }
 
 function tierTone(levelName: string): string {

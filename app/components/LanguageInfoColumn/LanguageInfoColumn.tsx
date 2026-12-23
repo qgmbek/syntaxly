@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useState, type CSSProperties } from "react";
+import { getEditorLevel } from "../../lib/editor-levels.js";
 import styles from "./LanguageInfoColumn.module.css";
 import {
   Smiley,
@@ -356,7 +357,7 @@ function LanguageInfoColumn({
                             {contributor.name}
                           </span>
                           <span className={styles.contributorLevel}>
-                            {contributor.level?.name ?? "Beginner"}
+                            {getEditorLevel(contributor.totalMeritPoints ?? contributor.points).name}
                           </span>
                         </div>
                         <div className={styles.contributorMeta}>

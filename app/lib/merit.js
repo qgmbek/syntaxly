@@ -1,12 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-export const EDITOR_LEVELS = [
-  { name: "Beginner", minPoints: 0, nextPoints: 1000 },
-  { name: "Apprentice", minPoints: 1000, nextPoints: 5000 },
-  { name: "Architect", minPoints: 5000, nextPoints: 10000 },
-  { name: "Wizard", minPoints: 10000, nextPoints: 100000 },
-  { name: "Grandmaster", minPoints: 100000, nextPoints: null },
-];
+export { EDITOR_LEVELS, getEditorLevel } from "./editor-levels.js";
 
 export const MERIT_WEIGHTS = {
   FIELD_FILLED: 10,
@@ -32,42 +26,6 @@ const LANGUAGE_INFO_STRING_FIELDS = [
   "ecosystem",
 ];
 const LANGUAGE_INFO_ARRAY_FIELDS = ["usedBy", "keyFeatures", "useCases"];
-
-/**
- * Returns the editor's level metadata for a given merit point total.
- */
-export function getEditorLevel(points = 0) {
-  const safePoints = Math.max(0, Number.isFinite(points) ? Math.floor(points) : 0);
-  let current = EDITOR_LEVELS[0];
-
-  for (const tier of EDITOR_LEVELS) {
-    if (safePoints >= tier.minPoints) {
-      current = tier;
-    }
-  }
-
-  const progress =
-    current.nextPoints === null
-      ? 100
-      : Math.min(
-          100,
-          Math.max(
-            0,
-            Math.round(
-              ((safePoints - current.minPoints) /
-                (current.nextPoints - current.minPoints)) *
-                100,
-            ),
-          ),
-        );
-
-  return {
-    name: current.name,
-    minPoints: current.minPoints,
-    nextPoints: current.nextPoints,
-    progress,
-  };
-}
 
 function trimStr(value) {
   return typeof value === "string" ? value.trim() : "";

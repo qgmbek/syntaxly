@@ -206,6 +206,7 @@ export async function enrichContributors(db, contributors) {
         name: profile?.name || c.name || "Contributor",
         permission: profile?.permission || "EDITOR",
         points: docPoints,
+        totalMeritPoints: profile?.totalPoints ?? docPoints,
         level: profile?.level || getEditorLevel(docPoints),
         columnsAdded: c.columnsAdded || 0,
         boxesAdded: c.boxesAdded || 0,

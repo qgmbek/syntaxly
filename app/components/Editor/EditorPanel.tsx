@@ -4,6 +4,7 @@ import React, { useState, useCallback, useMemo, useEffect } from "react";
 import { Reorder, motion, useDragControls, useReducedMotion } from "framer-motion";
 import styles from "./EditorPanel.module.css";
 import type { LanguageInfoData } from "../LanguageInfoColumn/LanguageInfoColumn";
+import type { BrandInfo, BrandTypography } from "../../lib/syntax";
 import {
   ORIGIN_OPTIONS,
   normalizeOrigin,
@@ -97,6 +98,7 @@ interface SyntaxDocument {
   name: string;
   columns: Column[];
   languageInfo: LanguageInfoData;
+  brandInfo?: BrandInfo | null;
 }
 
 const emptyLanguageInfo = (name: string): LanguageInfoData => ({
@@ -261,6 +263,7 @@ function normalizeSyntaxDocument(value: Record<string, unknown>): SyntaxDocument
     id: typeof value.id === "string" ? value.id : undefined,
     name,
     languageInfo,
+    brandInfo: (value.brandInfo as BrandInfo | null | undefined) ?? null,
     columns: columns.length ? columns : [emptyColumn(1)],
   };
 }
@@ -693,7 +696,7 @@ function ActionsScreen({
                 isUltimate ? styles.roleUltimate : styles.roleEditor
               }`}
             >
-              {admin.permission}
+              {isUltimate ? "Supreme" : admin.permission}
             </span>
             <span className={styles.levelBadge}>
               <i className="ri-award-line" />
@@ -1170,6 +1173,7 @@ export default function EditorPanel() {
   const [activeCol, setActiveCol] = useState<string>("");
   const [jsonPreview, setJsonPreview] = useState(false);
   const [languageInfoOpen, setLanguageInfoOpen] = useState(false);
+  const [brandInfoOpen, setBrandInfoOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const [saving, setSaving] = useState(false);
   const [lookupLoading, setLookupLoading] = useState(false);
@@ -1272,6 +1276,7 @@ export default function EditorPanel() {
         ? JSON.stringify({
             name: doc.name,
             languageInfo: doc.languageInfo,
+            brandInfo: doc.brandInfo ?? null,
             columns: doc.columns.map((c) => ({
               number: c.number,
               title: c.title,
@@ -1389,6 +1394,7 @@ export default function EditorPanel() {
     setJsonPreview(false);
     setSaveStatus(null);
     setLanguageInfoOpen(false);
+    setBrandInfoOpen(false);
     setPendingDelete(null);
     setLookupError(null);
     setLookupLoading(false);
@@ -1417,6 +1423,7 @@ export default function EditorPanel() {
       setActiveCol(loaded.columns[0]?.id ?? "");
       setJsonPreview(false);
       setLanguageInfoOpen(false);
+      setBrandInfoOpen(false);
       setSaveStatus(null);
       setScreen("editor");
     } catch (error) {
@@ -1506,6 +1513,7 @@ export default function EditorPanel() {
     const payload = {
       name: doc.name,
       languageInfo: doc.languageInfo,
+      brandInfo: doc.brandInfo ?? null,
       columns: doc.columns.map((c) => ({
         id: c.id,
         number: c.number,
@@ -1825,9 +1833,24 @@ export default function EditorPanel() {
   const activeColumn =
     columns.find((c) => c.id === activeCol) ?? columns[0];
 
+  const updateBrand = (update: (brand: BrandInfo) => BrandInfo) => {
+    setDoc((current) => current && {
+      ...current,
+      brandInfo: update(current.brandInfo ?? { logo: null, color: null, typography: null }),
+    });
+  };
+  const brand = doc!.brandInfo;
+  const updateTypography = <K extends keyof BrandTypography>(key: K, value: BrandTypography[K]) => {
+    updateBrand((current) => ({
+      ...current,
+      typography: { ...current.typography, [key]: value },
+    }));
+  };
+
   const exportData = {
     name: doc!.name,
     languageInfo: doc!.languageInfo,
+    brandInfo: doc!.brandInfo ?? null,
     columns: columns.map((c) => ({
       number: c.number,
       title: c.title,
@@ -1872,12 +1895,21 @@ export default function EditorPanel() {
 
         <div className={styles.topActions}>
           {adminProfile && (
-            <div className={styles.topbarMerit} title={`Role: ${adminProfile.permission}`}>
+            <div className={styles.topbarMerit} title={`Role: ${adminProfile.permission === "ULTIMATE" ? "Supreme" : adminProfile.permission}`}>
               <i className="ri-award-line" />
               <span>{adminProfile.level?.name ?? "Beginner"}</span>
               <strong>{adminProfile.meritPoints.toLocaleString()} pts</strong>
             </div>
           )}
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnGhost}`}
+            onClick={() => setBrandInfoOpen(true)}
+            aria-expanded={brandInfoOpen}
+          >
+            <i className="ri-palette-line" />
+            Brand info
+          </button>
           <button
             type="button"
             className={`${styles.btn} ${styles.btnGhost}`}
@@ -1934,6 +1966,55 @@ export default function EditorPanel() {
           >
             <i className="ri-close-line" />
           </button>
+        </div>
+      )}
+
+      {brandInfoOpen && (
+        <div className={styles.infoEditorBackdrop}>
+          <section className={styles.infoEditorModal} role="dialog" aria-modal="true" aria-labelledby="brand-info-title">
+            <header className={styles.infoEditorHeader}>
+              <div>
+                <h2 id="brand-info-title">Brand info</h2>
+                <p>Set the logo, colors and typography for this guide.</p>
+              </div>
+              <button type="button" className={styles.infoEditorClose} onClick={() => setBrandInfoOpen(false)} aria-label="Close brand info editor">
+                <i className="ri-close-line" />
+              </button>
+            </header>
+            <div className={styles.infoEditorGrid}>
+              <label className={`${styles.fieldGroup} ${styles.infoWide}`}>
+                <span className={styles.label}>Logo SVG</span>
+                <textarea className={styles.input} rows={4} value={brand?.logo ?? ""} placeholder="<svg ...>" onChange={(event) => updateBrand((current) => ({ ...current, logo: event.target.value || null }))} />
+              </label>
+              {(["primary", "secondary", "text"] as const).map((key) => (
+                <label key={key} className={styles.fieldGroup}>
+                  <span className={styles.label}>{key === "primary" ? "Primary color" : key === "secondary" ? "Secondary color" : "Text color"}</span>
+                  <input className={styles.input} value={brand?.color?.[key] ?? ""} placeholder={key === "secondary" ? "Optional hex color" : "Hex color"} onChange={(event) => {
+                    const value = event.target.value;
+                    updateBrand((current) => ({ ...current, color: { primary: "#00ffd0", text: "#171717", ...current.color, [key]: key === "secondary" && !value ? undefined : value } }));
+                  }} />
+                </label>
+              ))}
+              {(["fontFamily", "letterSpacing", "description", "source"] as const).map((key) => (
+                <label key={key} className={styles.fieldGroup}>
+                  <span className={styles.label}>{{ fontFamily: "Font family", letterSpacing: "Letter spacing", description: "Typography description", source: "Font source" }[key]}</span>
+                  <input className={styles.input} value={brand?.typography?.[key] ?? ""} onChange={(event) => updateTypography(key, event.target.value)} />
+                </label>
+              ))}
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Font weight</span>
+                <input className={styles.input} type="number" min={1} max={1000} value={brand?.typography?.fontWeight ?? ""} onChange={(event) => updateTypography("fontWeight", event.target.value === "" ? undefined : Number(event.target.value))} />
+              </label>
+              <label className={styles.fieldGroup}>
+                <span className={styles.label}>Font style</span>
+                <select className={styles.input} value={brand?.typography?.fontStyle ?? "normal"} onChange={(event) => updateTypography("fontStyle", event.target.value as "normal" | "italic")}>
+                  <option value="normal">Normal</option>
+                  <option value="italic">Italic</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setDoc((current) => current && { ...current, brandInfo: null })}>Clear brand info</button>
+          </section>
         </div>
       )}
 

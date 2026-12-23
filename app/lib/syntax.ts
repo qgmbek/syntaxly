@@ -151,6 +151,7 @@ export interface DocumentContributor {
   name: string;
   permission?: "ULTIMATE" | "EDITOR";
   points: number;
+  totalMeritPoints?: number;
   level?: {
     name: string;
     minPoints: number;
